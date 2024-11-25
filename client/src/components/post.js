@@ -1,0 +1,106 @@
+import React from "react";
+import { useState, useEffect } from "react";
+
+export default function Post(props){
+    const {post, handlePostOnClick, displayCommunityName = true, posts, comments, linkFlairs, communities,
+        BuildThreadedList, threadedList, setThreadedList
+    } = props;
+
+    const [commentCount, setCommentCount] = useState(0);
+    /*
+        Input: Post object
+        Output: Returns the commmunity object that post object belongs to.
+    */
+    function GetCommunityFromPost(post){        
+        let postID = post._id;
+        
+        const communityArray = communities;
+        for (let i = 0; i < communityArray.length; i++){
+            for (let j = 0; j < communityArray[i].postIDs.length; j++){
+                if (communityArray[i].postIDs[j] == (postID)){
+                    return communityArray[i];
+                }
+            }
+        }
+        return "";
+    }
+
+    function GetTimestamp(date) {
+        let timeDifference = new Date().getTime() - date.getTime();
+        let timeStamp = 0; 
+        let unitOfTime = "";
+        if (timeDifference < 86400000) {
+          if (timeDifference < 60000) {
+            timeStamp = Math.round((timeDifference / 1000)); // seconds
+            unitOfTime = "second(s)";
+          } else if (timeDifference < 3600000) {
+            timeStamp = Math.round((timeDifference / 60000)); // minutes
+            unitOfTime = "minute(s)";
+          } else {
+            timeStamp = Math.round((timeDifference / 3600000)); // hours
+            unitOfTime = "hour(s)";
+          }
+        }
+        if (timeDifference > 86400000 && timeDifference < 2629746000) { 
+          timeStamp = Math.floor(timeDifference / 86400000); // days
+          unitOfTime = "day(s)";
+        }
+        if (timeDifference > 2629746000 && timeDifference < 31556952000) {
+          timeStamp = Math.floor(timeDifference / 2629746000); // months
+          unitOfTime = "month(s)";
+        }
+        if (timeDifference > 31556952000) {
+          timeStamp = Math.floor(timeDifference / 31556952000); // years
+          unitOfTime = "year(s)";
+        }
+        return timeStamp + " " + unitOfTime;
+    }
+    /*
+    Input: Link Flair ID
+    Return: Link Flair Object matching that ID
+    */
+    function GetLinkFlairFromID(linkFlairID){
+        for (let i = 0; i < linkFlairs.length; i++){
+            if (linkFlairID === linkFlairs[i]._id){
+                return linkFlairs[i];
+            }
+        }
+    }    
+    let community = GetCommunityFromPost(post);
+    
+
+    let communityName = community.name;
+    communityName = community ? community.name : "Unknown Community";
+    let username = post.postedBy;
+    let date = GetTimestamp(new Date(post.postedDate));
+    
+    let title = post.title;
+    let linkFlair = post.linkFlairID ? (GetLinkFlairFromID(post.linkFlairID)).content : "";
+    let content = post.content;
+    let filteredContent = post.content.substring(0, 80);
+    let views = post.views;
+    const fetchData = async () => {
+        let response = await BuildThreadedList(post.commentIDs);
+        let commentList = response.filter((comment) => comment);
+        setCommentCount(commentList.length);
+    };
+    fetchData();
+
+    return(
+        <div style = {{width: "100%"}}>
+            <div className = "newPost" onClick={() => handlePostOnClick(post)}>
+                <div>
+                    <div>{(displayCommunityName ? communityName + " · " : "") + username + " · " + date} </div>
+                </div>
+                <div style = {{fontWeight: "bold"}}>{title}</div>
+                <div>{linkFlair}</div>
+                <div style = {{marginTop: "7px"}}>{filteredContent}...</div>
+                <div style = {{marginTop: "7px"}}>
+                    Views: {views} | Comments: {commentCount}
+                </div>
+            </div>
+            <div style={{borderBottom:"1px dotted black", marginTop:"10px"}}></div>
+        </div>   
+    );
+    
+}

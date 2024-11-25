@@ -11,3 +11,180 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+textarea,
+select,
+input {
+  font-family: inherit;
+}
+
+/* ----- PSEUDO CLASSES ----- */
+
+#createPostButton:hover, #homeLink:hover, #createCommunityButton:hover {
+  background-color: #ff4500;
+}
+
+#searchBar:focus {
+  outline: 1px solid #6c6f70;
+}
+
+#logo:hover, button:hover {
+  cursor: pointer;
+}
+
+.newPost:hover {
+  cursor: pointer;
+}
+
+.communityItem:hover {
+  background-color: #425d6a;
+}
+
+/* ----- PAGE LAYOUT ----- */
+
+.pageBody {
+  display: flex;
+}
+
+/* ----- BANNER ----- */
+
+.bannerComponent {
+  border-bottom: 1px solid black;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+}
+
+#logo {
+  color: #ff4500;
+  display: inline-block;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+#searchBar {
+  background-color: #e5ebee;
+  border: none;
+  border-radius: 15px;
+  padding: 6px 12px;
+  width: 40%;
+}
+
+#createPostButton {
+  border: none;
+  border-radius: 15px;
+  padding: 6px 12px;
+}
+
+/* ----- NAVIGATION BAR ----- */
+
+.navigationBarComponent {
+  position: relative;
+  border-right: 1px solid black;
+  padding: 10px 0px 10px 10px;
+  /* width: 200px; */
+  height: 100vw;
+}
+
+.communitySection {
+  margin: 15px 0px;
+}
+
+#homeLink, #createCommunityButton {
+  background-color: #e5ebee;
+  border: none;
+  border-radius: 15px;
+  display: inline-block;
+  padding: 4px 6px;
+}
+
+#homeLinkDelimiter {
+  position: absolute;
+  border-bottom: 1px solid black;
+  left: 0;
+  margin: 8px 0px;
+}
+
+/* ----- CREATE POST ----- */
+
+textarea {
+  resize: none;
+  padding: 6px;
+}
+
+.createPostComponent {
+  padding: 15px 15px;
+}
+
+#postCommunityNameMenu,
+#postTitle,
+#postLinkFlairMenu,
+#postCustomLinkFlair,
+#postContent,
+#postUsername, 
+#postSubmitButton {
+  background-color: #e5ebee;
+  border: none;
+  border-radius: 15px;
+}
+
+/* .createPostComponent,  */
+.createCommunityComponent * {
+  background-color: #e5ebee;
+  border: none;
+  border-radius: 15px;
+}
+
+#postCommunityNameMenu,
+#postTitle, 
+#postLinkFlairMenu, 
+#postUsername {
+  display: block;
+  margin: 10px 0px;
+  padding: 4px 6px;
+}
+
+#postHeading, #createCommunityHeading {
+  background-color: white;
+}
+
+.createCommunityComponent{
+  display: flex;
+  flex-direction: column;
+  height: 140px;
+  justify-content: space-between;
+  margin: 10px;
+}
+
+#createCommunityHeading{
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.newPost{
+  background-color: #e5ebee;
+  border-radius: 25px;
+  color: black;
+  font-size: 14px;
+  margin-top: 10px;
+  padding: 10px 20px;
+  border-bottom: 1px solid black;
+}
+
+/* ----- POST ----- */
+
+.buttonDiv {
+  display: flex;
+  justify-content: space-between;
+}
+
+.buttonDiv > * {
+  border-radius: 15px;
+  border: none;
+}
+
+/* ----- WELCOME PAGE ----- */
+
+.welcomePageComponent {
+  
+}

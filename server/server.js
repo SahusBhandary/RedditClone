@@ -2,12 +2,225 @@
 // The server should run on localhost port 8000.
 // This is where you should start writing server-side code for this application.
 const express = require('express');
-
 const app = express();
-port = 8000;
+const cors = require('cors'); 
+const router = express.Router();
+
+app.use(cors());
+app.use(express.json());
+
+// Import the mognoose module
+const mongoose = require('mongoose');
+
+//Set up default mongoose connection
+const mongoDB = 'mongodb://127.0.0.1:27017/phreddit';
+mongoose.connect(mongoDB);
+
+const db = mongoose.connection;
+
+db.on('error', console.error.bind(console, 'MongoDB connection error:'));
+
+const Post = require('./models/posts');
+const Community = require('./models/communities');
+const Comment = require('./models/comments');
+const LinkFlair = require('./models/linkflairs');
+
+
+app.get('/phreddit/post', async (req, res) => {
+    // const collection = db.collection('posts');
+    try{
+        const posts = await Post.find();
+        res.json(posts);
+    }
+    catch (error){
+        res.status(500).json({message: "Error Fetching Posts"});
+    }
+});
+
+
+app.get('/phreddit/community', async (req, res) => {
+    // const collection = db.collection('posts');
+    try{
+        const communities = await Community.find();
+        res.json(communities);
+    }
+    catch (error){
+        res.status(500).json({message: "Error Fetching Posts"});
+    }
+});
+
+app.get('/phreddit/comment', async (req, res) => {
+    // const collection = db.collection('posts');
+    try{
+        const comments = await Comment.find();
+        res.json(comments);
+    }
+    catch (error){
+        res.status(500).json({message: "Error Fetching Posts"});
+    }
+});
+
+app.get('/phreddit/linkflair', async (req, res) => {
+    // const collection = db.collection('posts');
+    try{
+        const linkFlairs = await LinkFlair.find();
+        res.json(linkFlairs);
+    }
+    catch (error){
+        res.status(500).json({message: "Error Fetching Posts"});
+    }
+});
+
+app.post('/phreddit/post', async (req, res) => {
+    const {title, content, linkFlairID, postedBy} = req.body;
+    try {
+        const newPost = new Post({
+            title: title,
+            content: content,
+            linkFlairID: linkFlairID, 
+            postedBy: postedBy,
+            postedDate: new Date(),
+            commentIDs: [],
+            views: 0,
+        })
+        const savedPost = await newPost.save();
+        res.status(201).json(savedPost);
+    } catch (error) {
+        res.status(500).json({message: "Error saving post", error});
+    }
+});
+
+app.post('/phreddit/linkflair', async (req, res) => {
+    const {content, linkFlairID} = req.body;
+    try {
+        const newLinkFlair = new LinkFlair({
+            content: content,
+            linkFlairID: linkFlairID,
+        });
+        const savedLinkFlair = await newLinkFlair.save();
+        res.status(201).json(savedLinkFlair);
+    } catch (error) {
+        res.status(500).json({message: "Error saving linkflair", error});
+    }
+})
+
+app.post('/phreddit/community', async (req, res) => {
+    const {name, description} = req.body;
+    
+    try {
+        const newCommunity = new Community({
+            name: name,
+            description: description, 
+            postIDs: [], 
+            startDate: new Date(),
+            members: [], 
+            memberCount: 0,
+        });
+        const savedCommunity = await newCommunity.save();
+        res.status(201).json(savedCommunity);
+    } catch (error) {
+        res.status(500).json({message: "Error saving community", error});
+    }
+})
+
+app.post('/phreddit/comment', async (req, res) => {
+    const {content, commentedBy} = req.body;
+    try {
+        const newComment = new Comment({
+            content: content,
+            commentedBy: commentedBy,
+            commentedDate: new Date(),
+        });
+        const savedComment = await newComment.save();
+        res.status(201).json(savedComment);
+    } catch (error) {
+        res.status(500).json({message: "Error saving comment", error});
+    }
+})
+
+app.put('/phreddit/community/:id/addPostID', async(req, res) => {
+    const { id } = req.params;
+    const { postID } = req.body;
+
+    try{
+        const updatedCommunity = await Community.findByIdAndUpdate(
+            id,
+            { $push: {postIDs: postID }},
+            { new: true },
+        )
+        if (!updatedCommunity) {
+            return res.status(404).json({ message: 'Community not found' });
+        }
+        res.status(200).json(updatedCommunity)
+    }
+    catch(error){
+        console.error('Error updating community:', error);
+        res.status(500).json({ message: 'Error updating community', error });
+    }
+})
+
+app.put('/phreddit/post/:id/addCommentID', async(req, res) => {
+    const { id } = req.params;
+    const { commentID } = req.body;
+
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $push : {commentIDs: commentID}},
+            { new: true},
+        )
+        if (!updatedPost){
+            return res.status(404).json({ message: "Post not found"});
+        }
+        res.status(200).json(updatedPost);
+    }
+    catch(error){
+        console.error('Error updating post:', error);
+        res.status(500).json({ message: 'Error updating post', error });
+    }
+})
+
+app.put('/phreddit/comment/:id/addNewCommentID', async(req, res) => {
+    const { id } = req.params;
+    const { commentID } = req.body;
+
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $push : {commentIDs: commentID}},
+            { new: true},
+        )
+        if (!updatedComment){
+            return res.status(404).json({ message: "Post not found"});
+        }
+        res.status(200).json(updatedComment);
+    }
+    catch(error){
+        console.error('Error updating post:', error);
+        res.status(500).json({ message: 'Error updating post', error });
+    }
+})
+
+app.put('/phreddit/post/:id/increaseViewCount', async(req, res) => {
+    const { id } = req.params;
+    
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $inc : {views: 1} }, 
+            { new : true }
+        );
+        res.status(200).json(updatedPost);
+    } catch (error) {
+        console.error("Error incrementing views:", error);
+        res.status(500).json({ message: "Error incrementing views", error });
+    }
+})
+
+
 
 app.get("/", function (req, res) {
     res.send("Hello Phreddit!");
 });
 
-app.listen(port, () => {console.log("Server listening on port 8000...");});
+app.listen(8000, () => {console.log("Server listening on port 8000...");});
