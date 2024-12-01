@@ -7,8 +7,8 @@ import DisplayWelcomePage from './components/welcome-page.js';
 function App() {
   return (
     <section className="phreddit">
-      {/* <DisplayWelcomePage /> */}
-      <Phreddit />
+      <DisplayWelcomePage />
+      {/* <Phreddit /> */}
     </section>
   );
 }

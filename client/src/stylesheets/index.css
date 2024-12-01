@@ -185,6 +185,17 @@ textarea {
 
 /* ----- WELCOME PAGE ----- */
 
-.welcomePageComponent {
-  
+/* ----- NEW USER ----- */
+
+.newUserForm {
+  width: 200px;
+}
+
+.newUserForm * {
+  border: 1px solid #6c6f70;
+  border-radius: 15px;
+  display: inline-block;
+  margin: 5px;
+  padding: 3px 5px;
+  width: 200px;
 }

@@ -11,13 +11,13 @@ import DisplaySearchView from './search-results-view';
 import DisplayAddCommentView from './add-comment-view';
 import DisplayAddReplyView from './add-reply-view';
 import DisplayWelcomePage from './welcome-page';
-
+import DisplayNewUser from './new-user';
 
 export default function Phreddit(props) {
   //Welcome Page Use States
-  const [newUserState, setNewUserState] = useState(false);
-  const [existingUserState, setExistingUserState] = useState(false);
-  const [guestUserState, setGuestUserState] = useState(false);
+  // const [newUserState, setNewUserState] = useState(false);
+  // const [existingUserState, setExistingUserState] = useState(false);
+  // const [guestUserState, setGuestUserState] = useState(false);
 
   //Import Data From Mongo
   const [posts, setPosts] = useState([]);
@@ -105,13 +105,26 @@ function BuildThreadedList(commentList){
     
     return res;
 }
-console.log(guestUserState);
+// console.log(guestUserState);
 
 
-if (guestUserState == false){
-  return <DisplayWelcomePage setGuestUserState={setGuestUserState}></DisplayWelcomePage>
-}
-  
+// if (guestUserState == false){
+//   return <DisplayWelcomePage setGuestUserState={setGuestUserState} setNewUserState = {setNewUserState}></DisplayWelcomePage>
+// }
+// if (newUserState == true) {
+//   return <DisplayNewUser></DisplayNewUser>
+// }
+
+// else if (newUserState == false) {
+//   return <DisplayWelcomePage setGuestUserState={setGuestUserState} setNewUserState = {setNewUserState}></DisplayWelcomePage>
+// } else if (newUserState){
+//   console.log("new user state: ", newUserState);
+//   return <DisplayNewUser></DisplayNewUser>
+// }
+
+
+
+// newUserState ? <DisplayNewUser></DisplayNewUser> : <DisplayWelcomePage setNewUserState = {setNewUserState}></DisplayWelcomePage>
   return (
     <div>
       <DisplayBanner
