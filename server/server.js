@@ -5,6 +5,7 @@ const express = require('express');
 const app = express();
 const cors = require('cors'); 
 const router = express.Router();
+const bcrypt = require('bcrypt');
 
 app.use(cors());
 app.use(express.json());
@@ -24,6 +25,7 @@ const Post = require('./models/posts');
 const Community = require('./models/communities');
 const Comment = require('./models/comments');
 const LinkFlair = require('./models/linkflairs');
+const User = require('./models/users');
 
 
 app.get('/phreddit/post', async (req, res) => {
@@ -70,6 +72,39 @@ app.get('/phreddit/linkflair', async (req, res) => {
         res.status(500).json({message: "Error Fetching Posts"});
     }
 });
+
+app.get('/phreddit/user', async (req, res) => {
+    const {email, password} = req.query;
+    console.log(email);
+    console.log(password);
+    
+    
+
+
+    try{
+        const user = await User.find({
+            email: email
+        });
+        console.log(user);
+         
+        const hashedPassword = user[0].password;
+        console.log(hashedPassword);
+        
+        const isSame = await bcrypt.compare(password, hashedPassword);
+        console.log(isSame);
+        
+        if (isSame){
+            res.json(user);
+        }
+        else{
+            throw error;
+        }
+    }
+    catch (error){
+        res.status(500).json({message: "Error Fetching User"});
+    }
+    
+})
 
 app.post('/phreddit/post', async (req, res) => {
     const {title, content, linkFlairID, postedBy} = req.body;
@@ -216,6 +251,30 @@ app.put('/phreddit/post/:id/increaseViewCount', async(req, res) => {
         res.status(500).json({ message: "Error incrementing views", error });
     }
 })
+
+app.post('/phreddit/user', async (req, res) => {
+    const {firstName, lastName, email, displayName, password} = req.body;
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    try {
+        const newUser = new User({
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
+            displayName: displayName,
+            password: hashedPassword,
+        });
+        const savedUser = await newUser.save();
+        res.status(201).json(savedUser);
+    } catch (error) {
+        res.status(500).json({message: "Error saving comment", error});
+    }
+})
+
+
+
+
+
 
 
 

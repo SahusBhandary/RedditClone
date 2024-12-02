@@ -1,13 +1,12 @@
 import { useRef, useState } from "react";
-
-
+import DisplayWelcomePage from "./welcome-page";
 
 export default function DisplayBanner(props) {
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
-        setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, 
-        createPostButtonState, setCreatePostButtonState, homeButtonState, setHomeButtonState,
+        setCommunityViewState, setPostPageView, setPostArray, setAddCommentViewState, 
+        createPostButtonState, setCreatePostButtonState, setHomeButtonState,
         setCreateCommunityButtonState, setCommunityNameLinkState, setSearchResultValue, setCommunityName, posts, comments,
-        communities, linkFlairs, BuildThreadedList
+        BuildThreadedList, user, guestUserState, setCancelRequestState, setLogOutState
     } = props;
 
     function findPostsFromCommentID(searchCommentID) {
@@ -106,7 +105,6 @@ export default function DisplayBanner(props) {
         setAddCommentViewState(false);
         setSearchResultValue(searchBarRef.current.value);
         setCommunityName(true);
-        
     }
 
     const homeButtonOnClick = () => {
@@ -125,27 +123,40 @@ export default function DisplayBanner(props) {
     }
 
     const createPostOnClick = () => {
-        setCommunityNameLinkState(false);
-        setCreateCommunityButtonState(false);
-        setHomeButtonState(false);
-        setCreatePostButtonState(true);
-        setHomePageState(false);
-        handleSearchBarOnEnter(false);
-        setCreatePostState(true);
-        setCreateCommunity(false);
-        setCommunityViewState(false);
-        setPostPageView(false);
-        setAddCommentViewState(false);
-        setCommunityName(true);
+        if (guestUserState == false){
+            setCommunityNameLinkState(false);
+            setCreateCommunityButtonState(false);
+            setHomeButtonState(false);
+            setCreatePostButtonState(true);
+            setHomePageState(false);
+            handleSearchBarOnEnter(false);
+            setCreatePostState(true);
+            setCreateCommunity(false);
+            setCommunityViewState(false);
+            setPostPageView(false);
+            setAddCommentViewState(false);
+            setCommunityName(true);
+        }
+        
+    }
+    const logoutOnClick = () => {
+        // setCancelRequestState(true)
+        setLogOutState(true);
     }
 
     const [createPostHoverState, setCreatePostHoverState] = useState(false);
+
+    const userProfileButtonText = guestUserState ? "Guest" : user.displayName;
 
     return (
         <div className = "bannerComponent">
             <div id = "logo" onClick = {homeButtonOnClick}> Phreddit </div>
             <input id = "searchBar" type = "text" placeholder = "Search Phreddit..." ref={searchBarRef} onKeyDown = {e => e.key === 'Enter' ? searchBarOnEnter() : ""}/>
-            <button id = "createPostButton" onClick = {createPostOnClick} style = {{backgroundColor: createPostHoverState || createPostButtonState ? "#ff4500" : "#e5ebee"}} onMouseEnter={() => setCreatePostHoverState(true)} onMouseLeave={() => setCreatePostHoverState(false)}> Create Post </button>
+            <div style={{display: "flex", gap: "5px"}}>
+                <button id = "createPostButton">{userProfileButtonText}</button>
+                <button id = "createPostButton" onClick = {createPostOnClick} style = {{backgroundColor: createPostHoverState || createPostButtonState ? "#ff4500" : "#e5ebee", backgroundColor: guestUserState ? "darkgray" : ""}} onMouseEnter={() => setCreatePostHoverState(true)} onMouseLeave={() => setCreatePostHoverState(false)}> Create Post </button>
+                <button id = "createPostButton" onClick={logoutOnClick}>Logout</button>
+            </div>
         </div>
     );
 }

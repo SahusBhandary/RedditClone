@@ -7,10 +7,12 @@ export default function DisplayWelcomePage(props) {
     const [newUserState, setNewUserState] = useState(false);
     const [existingUserState, setExistingUserState] = useState(false);
     const [guestUserState, setGuestUserState] = useState(false);
-
+    const [user, setUser] = useState(null);
     const [cancelRequestState, setCancelRequestState] = useState(false);
+    const [logOutState, setLogOutState] = useState(true);
 
     const guestUserOnClick = () => {
+        setLogOutState(false);
         setGuestUserState(true);
         setNewUserState(false);
         setExistingUserState(false);
@@ -39,7 +41,13 @@ export default function DisplayWelcomePage(props) {
     }
 
     if (guestUserState) {
-        return <Phreddit/>
+        return <Phreddit 
+            setCancelRequestState={setCancelRequestState}
+            user={user}
+            guestUserState = {guestUserState}
+            logOutState = {logOutState}
+            setLogOutState = {setLogOutState}
+        />
     }
 
     if (newUserState) {
@@ -52,6 +60,7 @@ export default function DisplayWelcomePage(props) {
             setGuestUserState = {setGuestUserState}
             cancelRequestState = {cancelRequestState}
             setCancelRequestState = {setCancelRequestState}
+            
         />
     }
 
@@ -65,8 +74,28 @@ export default function DisplayWelcomePage(props) {
             setGuestUserState = {setGuestUserState}
             cancelRequestState = {cancelRequestState}
             setCancelRequestState = {setCancelRequestState}
+            user = {user}
+            setUser = {setUser}
+            setLogOutState = {setLogOutState}
         />
     }
+
+    if (user){
+        return <Phreddit 
+            user={user}
+            guestUserState = {guestUserState}
+            setCancelRequestState={setCancelRequestState}
+            logOutState = {logOutState}
+            setLogOutState = {setLogOutState}
+        />
+    }
+
+    // if (logOutState == false) {
+    //     setCancelRequestState(false);
+    //     setNewUserState(false);
+    //     setExistingUserState(false);
+    //     setGuestUserState(false); 
+    // }
 
     return (
         <>

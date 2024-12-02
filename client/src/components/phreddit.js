@@ -11,14 +11,12 @@ import DisplaySearchView from './search-results-view';
 import DisplayAddCommentView from './add-comment-view';
 import DisplayAddReplyView from './add-reply-view';
 import DisplayWelcomePage from './welcome-page';
-import DisplayNewUser from './new-user';
 
 export default function Phreddit(props) {
-  //Welcome Page Use States
-  // const [newUserState, setNewUserState] = useState(false);
-  // const [existingUserState, setExistingUserState] = useState(false);
-  // const [guestUserState, setGuestUserState] = useState(false);
-
+  const {user, guestUserState, setCancelRequestState, setLogOutState, logOutState} = props; 
+  console.log(user);
+  console.log(guestUserState);
+  
   //Import Data From Mongo
   const [posts, setPosts] = useState([]);
   const [linkFlairs, setLinkFlairs] = useState([]);
@@ -105,26 +103,11 @@ function BuildThreadedList(commentList){
     
     return res;
 }
-// console.log(guestUserState);
 
+if (logOutState){
+  return <DisplayWelcomePage/>
+}
 
-// if (guestUserState == false){
-//   return <DisplayWelcomePage setGuestUserState={setGuestUserState} setNewUserState = {setNewUserState}></DisplayWelcomePage>
-// }
-// if (newUserState == true) {
-//   return <DisplayNewUser></DisplayNewUser>
-// }
-
-// else if (newUserState == false) {
-//   return <DisplayWelcomePage setGuestUserState={setGuestUserState} setNewUserState = {setNewUserState}></DisplayWelcomePage>
-// } else if (newUserState){
-//   console.log("new user state: ", newUserState);
-//   return <DisplayNewUser></DisplayNewUser>
-// }
-
-
-
-// newUserState ? <DisplayNewUser></DisplayNewUser> : <DisplayWelcomePage setNewUserState = {setNewUserState}></DisplayWelcomePage>
   return (
     <div>
       <DisplayBanner
@@ -152,6 +135,9 @@ function BuildThreadedList(commentList){
         communities = {communities}
         linkFlairs = {linkFlairs}
         BuildThreadedList = {BuildThreadedList}
+        user={user}
+        guestUserState = {guestUserState}
+        setLogOutState = {setLogOutState}
       />
       <div className = "pageBody">
         <DisplayNavigationBar
@@ -178,6 +164,8 @@ function BuildThreadedList(commentList){
           comments = {comments}
           communities = {communities}
           linkFlairs = {linkFlairs}
+          guestUserState = {guestUserState}
+          setLogOutState = {setLogOutState}
         />
         {homePageState && <DisplayHomepage
           handleSearchBarOnEnter = {handleSearchBarOnEnter}
