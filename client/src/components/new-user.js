@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import axios from 'axios';
-
 export default function DisplayNewUser(props) {
     const { newUserState, setNewUserState, existingUserState, setExistingUserState, guestUserState, setGuestUserState, cancelRequestState, setCancelRequestState } = props
 
@@ -20,7 +19,7 @@ export default function DisplayNewUser(props) {
         let createdUser = null;
         const triggerUserRequest = async () => {
             /* send a POST request to create a new user */
-            const response = await axios.post("http://localhost:8000/phreddit/user", {
+            const response = await axios.post("http://localhost:8000/phreddit/register", {
                 firstName: firstNameRef.current.value,
                 lastName: lastNameRef.current.value,
                 email: emailRef.current.value,

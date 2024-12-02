@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import Phreddit from './phreddit.js'
 import DisplayNewUser from './new-user.js';
 import DisplayExistingUser from './existing-user.js';
+import axios from 'axios';
+axios.defaults.withCredentials = true;
 
 export default function DisplayWelcomePage(props) {
     const [newUserState, setNewUserState] = useState(false);
@@ -10,6 +12,24 @@ export default function DisplayWelcomePage(props) {
     const [user, setUser] = useState(null);
     const [cancelRequestState, setCancelRequestState] = useState(false);
     const [logOutState, setLogOutState] = useState(true);
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            try{
+                const userResponse = axios.get('http://localhost:8000/phreddit/getUserCookie');
+                const [user] = await Promise.all([userResponse])
+                if (user != ""){
+                    setUser(user);
+                    setLogOutState(false);
+                }
+            }
+            catch(error){
+                console.log("Error fetching data: ", error);
+            }
+        }
+        fetchUser();
+        
+    })
 
     const guestUserOnClick = () => {
         setLogOutState(false);

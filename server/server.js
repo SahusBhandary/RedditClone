@@ -6,10 +6,17 @@ const app = express();
 const cors = require('cors'); 
 const router = express.Router();
 const bcrypt = require('bcrypt');
+const jwt = require("jsonwebtoken");
+const dotenv = require('dotenv').config();
+const cookieParser = require('cookie-parser');
 
-app.use(cors());
+
+app.use(cors({
+    origin: 'http://localhost:3000', // Frontend origin
+    credentials: true, // Allow cookies
+}));
 app.use(express.json());
-
+app.use(cookieParser());
 // Import the mognoose module
 const mongoose = require('mongoose');
 
@@ -73,37 +80,62 @@ app.get('/phreddit/linkflair', async (req, res) => {
     }
 });
 
-app.get('/phreddit/user', async (req, res) => {
+app.get('/phreddit/login', async (req, res) => {
     const {email, password} = req.query;
     console.log(email);
     console.log(password);
-    
+
+    const user = await User.find({
+        email: email
+    });
+    console.log("User: ", user);
     
 
-
-    try{
-        const user = await User.find({
-            email: email
-        });
-        console.log(user);
-         
-        const hashedPassword = user[0].password;
-        console.log(hashedPassword);
-        
-        const isSame = await bcrypt.compare(password, hashedPassword);
-        console.log(isSame);
-        
-        if (isSame){
-            res.json(user);
-        }
-        else{
-            throw error;
-        }
-    }
-    catch (error){
-        res.status(500).json({message: "Error Fetching User"});
-    }
+    const hashedPassword = user[0].password;        
+    const isSame = await bcrypt.compare(password, hashedPassword);
+    console.log("Is Same: ", isSame);
     
+    
+    if (isSame){
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET is not defined in the environment variables.");
+            return res.status(500).json({ message: "Internal server error" });
+        }
+
+        const token = jwt.sign({ user: user[0], }, process.env.JWT_SECRET);
+        console.log(token);
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        }).status(200).json({
+            success: true,
+            user: {
+                email: user[0].email,
+                displayName: user[0].displayName,
+            },
+        });      
+        // res.json(user);
+    }
+    // else{
+    //     throw error;
+    // } 
+    
+    // try{
+ 
+    // }
+    // catch (error){
+    //     res.status(500).json({message: "Error Fetching User"});
+    // }
+    
+})
+
+app.get('/phreddit/getUserCookie', async(req,res) => {
+    const token = req.cookies.token;
+    if (!token) {
+        return res.status(401).send('No token found');
+    }
+    res.status(200).send(token);
 })
 
 app.post('/phreddit/post', async (req, res) => {
@@ -284,7 +316,7 @@ app.put('/phreddit/post/:id/downvoteCount', async(req, res) => {
     }
 })
 
-app.post('/phreddit/user', async (req, res) => {
+app.post('/phreddit/register', async (req, res) => {
     const {firstName, lastName, email, displayName, password} = req.body;
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(password, saltRounds);

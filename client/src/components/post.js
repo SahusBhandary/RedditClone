@@ -98,7 +98,7 @@ export default function Post(props){
         downvoteCount = await incrementDownvoteCount(post._id);
     }
 
-    return(
+    return (
         <div style = {{width: "100%"}}>
             <div className = "newPost" >
                 <div onClick={() => handlePostOnClick(post)}>

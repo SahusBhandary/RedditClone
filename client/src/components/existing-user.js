@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import axios from 'axios';
 import Phreddit from './phreddit';
 export default function DisplayExistingUser(props) {
+    axios.defaults.withCredentials = true;
     const { cancelRequestState, setCancelRequestState, setExistingUserState, setUser, user, setLogOutState } = props
 
     const emailRef = useRef(null);
@@ -14,16 +15,16 @@ export default function DisplayExistingUser(props) {
     const existingUserOnSubmit = async () => {
         setLogOutState(false);
         try{
-            const response = await axios.get('http://localhost:8000/phreddit/user', {
+            const response = await axios.get('http://localhost:8000/phreddit/login', {
                 params: {
                     email: emailRef.current.value,
                     password: passwordRef.current.value,
                 }
             })
-            console.log(response.data[0]);
+            console.log(response.data.user);
             
             setExistingUserState(false);
-            setUser(response.data[0]);
+            setUser(response.data.user);
         }
         catch (error){
             console.log(error);
