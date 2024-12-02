@@ -19,6 +19,28 @@ export function DisplayPosts(props){
         );
         return updatedPost;
     }
+
+    const incrementUpvoteCount = async(postID) => {
+        const response = await axios.put(`http://localhost:8000/phreddit/post/${postID}/upvoteCount`, {});
+        const updatedPost = response.data;
+        setPosts((prevPosts) => 
+            prevPosts.map((prevPost) => 
+                prevPost._id === updatedPost._id ? { ...prevPost, ...updatedPost } : prevPost
+            )
+        );
+        return updatedPost.upvoteCount;
+    }
+
+    const incrementDownvoteCount = async(postID) => {
+        const response = await axios.put(`http://localhost:8000/phreddit/post/${postID}/downvoteCount`, {});
+        const updatedPost = response.data;
+        setPosts((prevPosts) => 
+            prevPosts.map((prevPost) => 
+                prevPost._id === updatedPost._id ? { ...prevPost, ...updatedPost } : prevPost
+            )
+        );
+        return updatedPost.downvoteCount;
+    }
     
     const handlePostOnClick = async (post) =>{
         setHomePageState(false);
@@ -28,6 +50,7 @@ export function DisplayPosts(props){
         setCommunityViewState(false);
         setAddCommentViewState(false);
         const updatedPost = await incrementViewCount(post._id);
+
         setPostPageView(updatedPost);
     }
     
@@ -47,6 +70,8 @@ export function DisplayPosts(props){
                 BuildThreadedList = {BuildThreadedList}
                 threadedList = {threadedList}
                 setThreadedList = {setThreadedList}
+                incrementUpvoteCount = {incrementUpvoteCount}
+                incrementDownvoteCount = {incrementDownvoteCount}
               />
           ))}
       </div>

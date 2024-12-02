@@ -28,7 +28,6 @@ export default function DisplayNewUser(props) {
                 password: passwordOneRef.current.value,
             });
             createdUser = response.data;
-            /* upon successful creation of a new user, it should render the welcome page */
         }
 
         if (passwordOneRef.current.value != passwordTwoRef.current.value) {
@@ -47,6 +46,7 @@ export default function DisplayNewUser(props) {
             alert("retype the password to confirm");
         } else {
             triggerUserRequest();
+            /* upon successful creation of a new user, it should render the welcome page */
             setCancelRequestState(false);
             setNewUserState(false);
             setExistingUserState(false);

@@ -252,6 +252,38 @@ app.put('/phreddit/post/:id/increaseViewCount', async(req, res) => {
     }
 })
 
+app.put('/phreddit/post/:id/upvoteCount', async(req, res) => {
+    const { id } = req.params;
+    
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $inc : {upvoteCount: 1} }, 
+            { new : true }
+        );
+        res.status(200).json(updatedPost);
+    } catch (error) {
+        console.error("Error incrementing upvote count:", error);
+        res.status(500).json({ message: "Error incrementing upvote count", error });
+    }
+})
+
+app.put('/phreddit/post/:id/downvoteCount', async(req, res) => {
+    const { id } = req.params;
+    
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $inc : {downvoteCount: 1} }, 
+            { new : true }
+        );
+        res.status(200).json(updatedPost);
+    } catch (error) {
+        console.error("Error incrementing downvote count:", error);
+        res.status(500).json({ message: "Error incrementing downvote count", error });
+    }
+})
+
 app.post('/phreddit/user', async (req, res) => {
     const {firstName, lastName, email, displayName, password} = req.body;
     const saltRounds = 10;

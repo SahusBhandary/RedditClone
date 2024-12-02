@@ -48,6 +48,8 @@ function createPost(postObj) {
         views: postObj.views,
         linkFlairID: postObj.linkFlairID,
         commentIDs: postObj.commentIDs,
+        upvoteCount: postObj.upvoteCount,
+        downvoteCount: postObj.downvoteCount,
     });
     return newPostDoc.save();
 }
@@ -160,6 +162,8 @@ async function initializeDB() {
         postedDate: new Date('August 23, 2024 01:19:00'),
         commentIDs: [commentRef1, commentRef2],
         views: 14,
+        upvoteCount: 0,
+        downvoteCount: 0,
     };
     const post2 = { // post 2
         postID: 'p2',
@@ -170,6 +174,8 @@ async function initializeDB() {
         postedDate: new Date('September 9, 2024 14:24:00'),
         commentIDs: [commentRef4, commentRef5],
         views: 1023,
+        upvoteCount: 0,
+        downvoteCount: 0,
     };
     let postRef1 = await createPost(post1);
     let postRef2 = await createPost(post2);

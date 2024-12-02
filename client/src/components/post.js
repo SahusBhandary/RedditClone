@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 
 export default function Post(props){
     const {post, handlePostOnClick, displayCommunityName = true, posts, comments, linkFlairs, communities,
-        BuildThreadedList, threadedList, setThreadedList
+        BuildThreadedList, threadedList, setThreadedList, incrementUpvoteCount, incrementDownvoteCount
     } = props;
 
     const [commentCount, setCommentCount] = useState(0);
@@ -86,16 +86,33 @@ export default function Post(props){
     };
     fetchData();
 
+    let upvoteCount = post.upvoteCount;
+    const upvoteOnClick = async (post) => {
+        upvoteCount = await incrementUpvoteCount(post._id);
+        console.log("upvote count: ", upvoteCount);
+        
+    }
+
+    let downvoteCount = post.downvoteCount;
+    const downvoteOnClick = async (post) => {
+        downvoteCount = await incrementDownvoteCount(post._id);
+    }
+
     return(
         <div style = {{width: "100%"}}>
-            <div className = "newPost" onClick={() => handlePostOnClick(post)}>
-                <div>
-                    <div>{(displayCommunityName ? communityName + " · " : "") + username + " · " + date} </div>
+            <div className = "newPost" >
+                <div onClick={() => handlePostOnClick(post)}>
+                    <div>
+                        <div>{(displayCommunityName ? communityName + " · " : "") + username + " · " + date} </div>
+                    </div>
+                    <div style = {{fontWeight: "bold"}}>{title}</div>
+                    <div>{linkFlair}</div>
+                    <div style = {{marginTop: "7px"}}>{filteredContent}...</div>
                 </div>
-                <div style = {{fontWeight: "bold"}}>{title}</div>
-                <div>{linkFlair}</div>
-                <div style = {{marginTop: "7px"}}>{filteredContent}...</div>
+                
                 <div style = {{marginTop: "7px"}}>
+                    <button onClick = {() => upvoteOnClick(post)}>Upvote: {upvoteCount}</button>
+                    <button onClick = {() => downvoteOnClick(post)}>Downvote: {downvoteCount}</button>
                     Views: {views} | Comments: {commentCount}
                 </div>
             </div>

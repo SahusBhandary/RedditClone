@@ -9,6 +9,8 @@ const PostSchema = new mongoose.Schema({
     postedBy: {type: String, required: true},
     postedDate: {type: Date, required: true, default: new Date()},
     commentIDs: [{type: Schema.Types.ObjectID, ref: 'Comment'}],
-    views: {type: Number, required: true, default: 0}
+    views: {type: Number, required: true, default: 0},
+    upvoteCount: {type: Number, required: true, default: 0},
+    downvoteCount: {type: Number, required: true, default: 0}
 });
 module.exports = mongoose.model('Post', PostSchema);
