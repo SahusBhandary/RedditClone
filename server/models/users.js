@@ -9,6 +9,8 @@ const UserSchema = new mongoose.Schema(
     email: {type: String, required: true},
     displayName: {type: String, required: true},
     password: {type: String, required: true},
+    reputation: {type: Number, requrired: true, default: 100},
+    isAdmin: {type: Boolean, required: true, default: false}
     },
     { timestamps: true },
 );

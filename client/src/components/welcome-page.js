@@ -3,7 +3,9 @@ import Phreddit from './phreddit.js'
 import DisplayNewUser from './new-user.js';
 import DisplayExistingUser from './existing-user.js';
 import axios from 'axios';
+import { jwtDecode } from 'jwt-decode';
 axios.defaults.withCredentials = true;
+
 
 export default function DisplayWelcomePage(props) {
     const [newUserState, setNewUserState] = useState(false);
@@ -12,24 +14,43 @@ export default function DisplayWelcomePage(props) {
     const [user, setUser] = useState(null);
     const [cancelRequestState, setCancelRequestState] = useState(false);
     const [logOutState, setLogOutState] = useState(true);
+    const [isLoading, setIsLoading] = useState(true); 
+
 
     useEffect(() => {
         const fetchUser = async () => {
             try{
-                const userResponse = axios.get('http://localhost:8000/phreddit/getUserCookie');
-                const [user] = await Promise.all([userResponse])
-                if (user != ""){
-                    setUser(user);
-                    setLogOutState(false);
+                const tokenResponse = await axios.get('http://localhost:8000/phreddit/getUserCookie', {
+                    withCredentials: true,
+                });
+                console.log(tokenResponse);
+                
+
+                if (tokenResponse?.data){
+    
+                    const user = jwtDecode(tokenResponse.data);
+                    if (user != ""){
+                        setUser(user.user);
+                        setLogOutState(false);
+                    }
                 }
+
             }
             catch(error){
                 console.log("Error fetching data: ", error);
             }
+            finally{
+                setIsLoading(false);
+            }
         }
         fetchUser();
         
-    })
+    }, [])
+
+
+  if (isLoading ) {
+    return <div>Loading...</div>; 
+  }
 
     const guestUserOnClick = () => {
         setLogOutState(false);

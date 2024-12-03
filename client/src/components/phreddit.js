@@ -185,6 +185,7 @@ if (logOutState){
           threadedList = {threadedList}
           setThreadedList = {setThreadedList}
           setPosts = {setPosts}
+          user={user}
         />}
         {createPostViewState && <CreatePost 
         setHomePageState={setHomePageState}
@@ -199,6 +200,7 @@ if (logOutState){
         setPosts = {setPosts}
         setLinkFlairs = {setLinkFlairs}
         setCommunities = {setCommunities}
+        user={user}
         />}
         {createCommunityViewState && <CreateCommunity
         setCreateCommunity={setCreateCommunity}
@@ -221,6 +223,7 @@ if (logOutState){
         communities = {communities}
         linkFlairs = {linkFlairs}
         BuildThreadedList = {BuildThreadedList}
+        user={user}
         />}
         {communityViewState && <DisplayCommunityView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -240,6 +243,7 @@ if (logOutState){
         linkFlairs = {linkFlairs}
         BuildThreadedList = {BuildThreadedList}
         setPosts = {setPosts}
+        user={user}
         />}
         {searchBarState && <DisplaySearchView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -258,6 +262,7 @@ if (logOutState){
         linkFlairs = {linkFlairs}
         BuildThreadedList = {BuildThreadedList}
         setPosts = {setPosts}
+        user={user}
        />}
        {addCommentViewState && <DisplayAddCommentView 
         setAddCommentViewState={setAddCommentViewState} 

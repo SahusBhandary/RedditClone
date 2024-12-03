@@ -2,7 +2,7 @@ import React from "react";
 import DisplayComment from "./comment";
 
 export function DisplayComments (props){
-    let {commentID, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, comments, BuildThreadedList} = props
+    let {commentID, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, comments, BuildThreadedList, user} = props
     const commentArray = []
     
     
@@ -139,7 +139,7 @@ export default function DisplayPostPageView (props){
             <div style = {{marginTop: "20px"}}>{content}</div>
             <div style = {{display: "flex", justifyContent: "space-between", margin: "5px"}}>
                 <button style = {{borderRadius: "15px", border: "None"}} onClick={handleCommentButtonOnClick}> Add Comment </button>
-                <div style = {{display: "inline-block"}}> Views: {views} Comments: {commentCount} </div>
+                <div style = {{display: "inline-block"}}> Views: {views} Comments: {commentCount} Upvote Count: {post.upvoteCount - post.downvoteCount}</div>
             </div>
             <div style = {{borderBottom: "1px solid black"}}> </div>
             <div>

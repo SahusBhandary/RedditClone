@@ -5,7 +5,7 @@ import axios from 'axios';
 
 export default function CreatePost(props) {
     const {setHomePageState, setCreatePostState, otherInputState, setOtherInputState, setCreatePostButtonState,
-        posts, comments, linkFlairs, communities, setPosts, setLinkFlairs, setCommunities
+        posts, comments, linkFlairs, communities, setPosts, setLinkFlairs, setCommunities, user
     } = props
 
     /* Returns a list of all community names */
@@ -65,7 +65,6 @@ export default function CreatePost(props) {
 
     const postTitleRef = useRef(null);
     const postContentRef = useRef(null);
-    const postUsernameRef = useRef(null);
     const postCommunityRef = useRef(null);
     const postLinkFlairRef = useRef(null);
     const customLinkFlairRef = useRef(null);
@@ -118,7 +117,7 @@ export default function CreatePost(props) {
                 title: postTitleRef.current.value,
                 content: postContentRef.current.value,
                 linkFlairID: chosenLinkFlair._id,
-                postedBy: postUsernameRef.current.value,
+                postedBy: user.displayName,
             });
             createdPost = response.data;
             
@@ -135,8 +134,6 @@ export default function CreatePost(props) {
             alert("Post title cannot be more than 100 characters");
         } else if (postContentRef.current.value.length === 0) {
             alert("Post content cannot be empty");
-        } else if (postUsernameRef.current.value.length === 0) {
-            alert("Post username cannot be empty");
         } else if (customLinkFlairRef?.current && customLinkFlairRef.current.value.length > 30){
             alert("Link Flair cannont be greater than 30 characters");
         }
@@ -184,8 +181,10 @@ export default function CreatePost(props) {
                 )}
             </div>
             <textarea id = "postContent" ref = {postContentRef} placeholder = "Post Content * " style = {{height: "60px", width: "300px"}}/>
-            <input id = "postUsername" placeholder = "Username * " ref = {postUsernameRef}/>
-            <button id = "postSubmitButton" onClick = {onPostSubmitClick}> Submit Post </button>
+            {/* <input id = "postUsername" placeholder = "Username * " ref = {postUsernameRef}/> */}
+            <div>
+                <button id = "postSubmitButton" onClick = {onPostSubmitClick}> Submit Post </button>
+            </div>
         </div>
     );
 }

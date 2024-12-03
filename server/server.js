@@ -138,6 +138,17 @@ app.get('/phreddit/getUserCookie', async(req,res) => {
     res.status(200).send(token);
 })
 
+app.post('/phreddit/logout', (req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: true, // Use true only in HTTPS
+        sameSite: 'none', // Adjust based on your CORS policy
+    });
+
+    res.status(200).json({ message: 'Logged out successfully' });
+});
+
+
 app.post('/phreddit/post', async (req, res) => {
     const {title, content, linkFlairID, postedBy} = req.body;
     try {
@@ -281,6 +292,40 @@ app.put('/phreddit/post/:id/increaseViewCount', async(req, res) => {
     } catch (error) {
         console.error("Error incrementing views:", error);
         res.status(500).json({ message: "Error incrementing views", error });
+    }
+})
+
+app.put('/phreddit/user/:displayName/increaseReputation', async(req, res) =>{
+    const { displayName } = req.params;
+
+    const updatedUser = await User.findOneAndUpdate({ displayName: displayName }, 
+        { $inc : {reputation: 5} },
+        { new : true }
+    );
+    res.status(200).json(updatedUser);
+
+    // try{
+
+    // }
+    // catch (error){
+    //     console.error("Error incrementing reputation: ", error);
+    //     res.status(500).json({ message: "Error incrementing reputation: ", error })
+    // }
+})
+
+app.put('/phreddit/user/:displayName/decreaseReputation', async(req, res) =>{
+    const { displayName } = req.params;
+
+    try{
+        const updatedUser = await User.findOneAndUpdate({displayName: displayName}, 
+            { $inc : {reputation: -10} },
+            { new : true }
+        );
+        res.status(200).json(updatedUser);
+    }
+    catch (error){
+        console.error("Error incrementing reputation: ", error);
+        res.status(500).json({ message: "Error incrementing reputation: ", error })
     }
 })
 

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import DisplayWelcomePage from "./welcome-page";
+import axios from "axios";
 
 export default function DisplayBanner(props) {
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
@@ -139,8 +140,9 @@ export default function DisplayBanner(props) {
         }
         
     }
-    const logoutOnClick = () => {
+    const logoutOnClick = async () => {
         // setCancelRequestState(true)
+        const resposne = await axios.post("http://localhost:8000/phreddit/logout")
         setLogOutState(true);
     }
 

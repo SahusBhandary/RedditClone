@@ -1,9 +1,10 @@
 import React from "react";
 import { useState, useEffect } from "react";
+import axios from "axios";
 
 export default function Post(props){
     const {post, handlePostOnClick, displayCommunityName = true, posts, comments, linkFlairs, communities,
-        BuildThreadedList, threadedList, setThreadedList, incrementUpvoteCount, incrementDownvoteCount
+        BuildThreadedList, threadedList, setThreadedList, incrementUpvoteCount, incrementDownvoteCount, user
     } = props;
 
     const [commentCount, setCommentCount] = useState(0);
@@ -86,16 +87,30 @@ export default function Post(props){
     };
     fetchData();
 
+
+
     let upvoteCount = post.upvoteCount;
+    console.log(user);
     const upvoteOnClick = async (post) => {
-        upvoteCount = await incrementUpvoteCount(post._id);
-        console.log("upvote count: ", upvoteCount);
-        
+        if (user.reputation >= 50){
+            upvoteCount = await incrementUpvoteCount(post._id);
+            const response = await axios.put(`http://localhost:8000/phreddit/user/${post.postedBy}/increaseReputation`);
+        }
+        else{
+            alert("Reputation is too low")
+        }
     }
 
     let downvoteCount = post.downvoteCount;
     const downvoteOnClick = async (post) => {
-        downvoteCount = await incrementDownvoteCount(post._id);
+        if (user.reputation >= 50){
+            downvoteCount = await incrementDownvoteCount(post._id);
+            const response = await axios.put(`http://localhost:8000/phreddit/user/${post.postedBy}/decreaseReputation`);
+        }
+        else{
+            alert("Reputation is too low")
+        }
+        
     }
 
     return (
@@ -111,9 +126,9 @@ export default function Post(props){
                 </div>
                 
                 <div style = {{marginTop: "7px"}}>
-                    <button onClick = {() => upvoteOnClick(post)}>Upvote: {upvoteCount}</button>
-                    <button onClick = {() => downvoteOnClick(post)}>Downvote: {downvoteCount}</button>
-                    Views: {views} | Comments: {commentCount}
+                    <button onClick = {() => upvoteOnClick(post)}>Upvote: {upvoteCount - downvoteCount}</button>
+                    <button onClick = {() => downvoteOnClick(post)}>Downvote</button>
+                    Views: {views} | Comments: {commentCount}  
                 </div>
             </div>
             <div style={{borderBottom:"1px dotted black", marginTop:"10px"}}></div>
