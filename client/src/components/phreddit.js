@@ -352,6 +352,7 @@ if (logOutState){
         setCommunities = {setCommunities}
         user={user}
         setUserProfileState = {setUserProfileState}
+        setEditPostState = {setEditPostState}
        />}
       </div>
 

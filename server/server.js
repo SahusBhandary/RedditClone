@@ -238,6 +238,27 @@ app.put('/phreddit/community/:id/addPostID', async(req, res) => {
     }
 })
 
+app.put('/phreddit/community/:id/removePostID', async(req, res) => {
+    const { id } = req.params;
+    const { postID } = req.body;
+
+    try{
+        const updatedCommunity = await Community.findByIdAndUpdate(
+            id,
+            { $pull: {postIDs: postID }},
+            { new: true },
+        )
+        if (!updatedCommunity) {
+            return res.status(404).json({ message: 'Community not found' });
+        }
+        res.status(200).json(updatedCommunity)
+    }
+    catch(error){
+        console.error('Error updating community:', error);
+        res.status(500).json({ message: 'Error updating community', error });
+    }
+})
+
 app.put('/phreddit/post/:id/addCommentID', async(req, res) => {
     const { id } = req.params;
     const { commentID } = req.body;
@@ -366,13 +387,17 @@ app.put('/phreddit/post/:id/updatePost', async(req, res) => {
     const { id } = req.params;
     const {title, content, linkFlairID, postedBy} = req.body;
 
-    try{
+    try {
         const updatedPost = await Post.findByIdAndUpdate(
             id,
-            {}
-        )
+            { $set: { title, content, linkFlairID, postedBy } },
+            { new : true }
+        );
+        res.status(200).json(updatedPost);
+    } catch (error) {
+        res.status(500).json({ message: "Error updating resource", error});
     }
-})
+});
 
 app.post('/phreddit/register', async (req, res) => {
     const {firstName, lastName, email, displayName, password} = req.body;

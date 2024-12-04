@@ -5,7 +5,7 @@ import axios from 'axios';
 
 export default function EditPost(props) {
     const {setHomePageState, setCreatePostState, otherInputState, setOtherInputState, setCreatePostButtonState,
-        posts, comments, linkFlairs, communities, setPosts, setLinkFlairs, setCommunities, user, tempPost
+        posts, comments, linkFlairs, communities, setPosts, setLinkFlairs, setCommunities, user, tempPost, setEditPostState, setUserProfileState
     } = props
     
     /* Returns a list of all community names */
@@ -96,10 +96,14 @@ export default function EditPost(props) {
         }
     }
 
-    const UpdatePostIDs = async (communityID, postID) => {
+    const UpdatePostIDs = async (prevCommunityID, communityID, postID) => {
+        const removePostID = await axios.put(`http://localhost:8000/phreddit/community/${prevCommunityID}/removePostID`, {
+            postID: postID,
+        });
         const response = await axios.put(`http://localhost:8000/phreddit/community/${communityID}/addPostID`, {
             postID: postID,
         });
+
         const updatedCommunity = response.data;
         setCommunities((prevCommunities) =>
             prevCommunities.map((community) =>
@@ -108,54 +112,20 @@ export default function EditPost(props) {
         );
     }
 
-
-    const onPostSubmitClick = async () => {
-        let createdPost = null;
-        const triggerPostRequest = async (postCommunityRef, chosenLinkFlair) => {            
-            const response = await axios.post("http://localhost:8000/phreddit/post", {
-                title: postTitleRef.current.value,
-                content: postContentRef.current.value,
-                linkFlairID: chosenLinkFlair._id,
-                postedBy: user.displayName,
-            });
-            createdPost = response.data;
-            
-            const community = GetCommunityFromCommunityName(postCommunityRef);
-            
-            // community.postIDs.push(createdPost._id);  // change
-            setPosts((prevPosts) => [...prevPosts, createdPost]);
-            await UpdatePostIDs(community._id, createdPost._id);
-        }
-
-        if (postTitleRef.current.value === "") {
-            alert("Post title cannot be empty");
-        } else if (postTitleRef.current.value.length > 100) {
-            alert("Post title cannot be more than 100 characters");
-        } else if (postContentRef.current.value.length === 0) {
-            alert("Post content cannot be empty");
-        } else if (customLinkFlairRef?.current && customLinkFlairRef.current.value.length > 30){
-            alert("Link Flair cannont be greater than 30 characters");
-        }
-        else {
-            const chosenLinkFlair = await chooseLinkFlair();
-            triggerPostRequest(postCommunityRef.current.value, chosenLinkFlair);
-            setHomePageState(true);
-            setCreatePostState(false);
-            setCreatePostButtonState(false);
-            setOtherInputState(false);
-            // community.postIDs.push(post.postID);
-            // posts.push(post);      
-        }
-    }
+    console.log("communities: ", communities);
+    console.log("temp post: ", tempPost);
 
     function GetCommunityFromPost(post){
         let postID = post._id;
         const communityArray = communities;
         for (let i = 0; i < communityArray.length; i++){
-            if (communityArray[i].postIDs.includes(postID)){
+            console.log("1", communityArray[i].postIDs);
+            console.log("2", postID.toString());
+            if (communityArray[i].postIDs.includes(postID)) {
                 return communityArray[i];
             }
         }
+        return null;
     }
 
     const onOtherClick = (event) => {
@@ -164,12 +134,55 @@ export default function EditPost(props) {
         } else {
             setOtherInputState(false);
         }
-        setHomePageState(false);
-        setCreatePostState(true);
+        // setHomePageState(false);
+        // setCreatePostState(true);
     }
 
     console.log(GetLinkFlairFromID(tempPost.linkFlairID).content);
+    console.log(tempPost._id);
     
+    
+    let chosenLinkFlair;
+    const triggerEditPostRequest = async () => {
+        try {
+            const response = await axios.put(`http://localhost:8000/phreddit/post/${tempPost._id}/updatePost`, {
+                title: postTitleRef.current.value,
+                content: postContentRef.current.value,
+                linkFlairID: chosenLinkFlair._id,
+                postedBy: user.displayName,
+            });
+            const updatedPost = response.data;
+            console.log('Updated Document:', response.data);
+            let prevCommunityID = GetCommunityFromPost(tempPost)._id
+            console.log("postCommunityRef: ", postCommunityRef);
+            
+            let newCommunityID = GetCommunityFromCommunityName(postCommunityRef)
+            console.log("Prev Community ID: ", prevCommunityID);
+            console.log("new Community ID: ", newCommunityID);
+            
+            
+            UpdatePostIDs(prevCommunityID, newCommunityID, tempPost._id)
+            setPosts((prevPosts) =>
+                prevPosts.map((post) =>
+                    post._id === updatedPost._id ? updatedPost : post
+                )
+            );
+        } catch (error) {
+            console.error('Error updating resource:', error.response?.data || error.message);
+        }
+        
+        
+    }
+
+    const onMakeChangeButtonClick = async () => {
+
+        chosenLinkFlair = await chooseLinkFlair();
+        triggerEditPostRequest(chosenLinkFlair);
+        setEditPostState(false);
+        setUserProfileState(true);
+    }
+
+    console.log("Get Community From Post: ", GetCommunityFromPost(tempPost));
 
     return (
         <div className = "createPostComponent">
@@ -194,7 +207,7 @@ export default function EditPost(props) {
             </div>
             <textarea id = "postContent" ref = {postContentRef} defaultValue = {tempPost.content} style = {{height: "60px", width: "300px"}}/>
             <div>
-                <button id = "postSubmitButton" onClick = {onPostSubmitClick}> Make Changes </button>
+                <button id = "postSubmitButton" onClick = {onMakeChangeButtonClick}> Make Changes </button>
             </div>
         </div>
     );
