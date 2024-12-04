@@ -2,8 +2,7 @@ import React, { useRef } from "react";
 import axios from "axios";
 
 export default function DisplayAddReplyView(props){
-    const {setReplyViewState, setPostPageView, post, clickedComment, comments, setComments} = props;
-    const usernameInputRef = useRef(null);
+    const {setReplyViewState, setPostPageView, post, clickedComment, comments, setComments, user} = props;
     const commentInputRef = useRef(null);
 
     const updateCommentIDs = async (commentID, createdCommentID) => {
@@ -19,17 +18,15 @@ export default function DisplayAddReplyView(props){
     }
 
     const handleReplyOnClick = () => {
-        if (usernameInputRef.current.value === "") {
-            alert("Username cannot be empty");
-        } else if (commentInputRef.current.value === "") {
+        if (commentInputRef.current.value === "") {
             alert("Comment cannot be empty");
         } else if (commentInputRef.current.value.length > 500) {
             alert("Comment cannot be longer than 500 characters");
         } else {
-            const triggerCommentRequest = async (commentInputRef, usernameInputRef) => {
+            const triggerCommentRequest = async (commentInputRef) => {
                 const response = await axios.post('http://localhost:8000/phreddit/comment', {
                     content : commentInputRef,
-                    commentedBy : usernameInputRef,
+                    commentedBy : user.displayName,
                 });
                 const createdComment = response.data;
                 setComments((prevComments) => [...prevComments, createdComment])
@@ -37,7 +34,7 @@ export default function DisplayAddReplyView(props){
                 setReplyViewState(false);
                 setPostPageView(post);
             }
-            triggerCommentRequest(commentInputRef.current.value, usernameInputRef.current.value);
+            triggerCommentRequest(commentInputRef.current.value);
             
         }
     }
@@ -51,9 +48,6 @@ export default function DisplayAddReplyView(props){
     return (
         <div className = "addReplyComponent" style = {{margin: "15px", height: "160px", display: "flex", flexDirection: "column", justifyContent: "space-between"}}>
             <div style = {{fontSize: "24px", fontWeight: "bold"}}>Add a Reply</div>
-            <div>
-                <input style = {{borderRadius: "15px", border: "none", backgroundColor: "#e5ebee", padding: "4px 6px"}} placeholder="Username*" ref={usernameInputRef}></input>
-            </div>
             <div>
                 <textarea style = {{borderRadius: "15px", border: "none", backgroundColor: "#e5ebee", padding: "4px 6px", height: "60px", width: "300px"}} placeholder="Add a Comment*" ref={commentInputRef}></textarea>
             </div>

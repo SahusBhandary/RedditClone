@@ -16,7 +16,7 @@ function newestPost(postArray) {
 export default function DisplayCommunityView(props) {
   const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, setPostArray, communityName, setAddCommentViewState, displayCommunityName,
-        BuildThreadedList, comments, posts, linkFlairs, communities, setPosts, user
+        BuildThreadedList, comments, posts, linkFlairs, communities, setPosts, user, setUserProfileState
     } = props;
     const communityArray = communities; 
     const community = communityArray.find((comm) => comm.name === communityName);
@@ -169,6 +169,7 @@ export default function DisplayCommunityView(props) {
                     BuildThreadedList = {BuildThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
                 {oldestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -188,6 +189,7 @@ export default function DisplayCommunityView(props) {
                     BuildThreadedList = {BuildThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
                 {activePostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -207,6 +209,7 @@ export default function DisplayCommunityView(props) {
                     BuildThreadedList = {BuildThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
                 
             </div>

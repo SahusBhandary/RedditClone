@@ -31,7 +31,7 @@ export default function DisplayNavigationBar(props) {
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState,
         setCreatePostButtonState, homeButtonState, setHomeButtonState, createCommunityButtonState, setCreateCommunityButtonState,
         communityNameLinkState, setCommunityNameLinkState, communityViewState, setCommunityName, displayCommunityName,
-        posts, communities, comments, linkFlairs, setLogOutState, guestUserState
+        posts, communities, comments, linkFlairs, setLogOutState, guestUserState, setUserProfileState
     } = props;
     const handleCreateCommunityButtonOnClick = () => {
         if (guestUserState == false){
@@ -46,7 +46,8 @@ export default function DisplayNavigationBar(props) {
             setPostPageView(false);
             setCommunityViewState(false);
             setAddCommentViewState(false);
-            setCommunityName(true);            
+            setCommunityName(true);      
+            setUserProfileState(false);      
         }
 
     };
@@ -63,6 +64,7 @@ export default function DisplayNavigationBar(props) {
         setPostPageView(false);
         setAddCommentViewState(false);
         setCommunityName(false);
+        setUserProfileState(false);    
     }
     const handleHomeButtonOnClick = () => {
         setCommunityNameLinkState(false);
@@ -77,6 +79,7 @@ export default function DisplayNavigationBar(props) {
         setPostPageView(false);
         setAddCommentViewState(false);
         setCommunityName(true);
+        setUserProfileState(false);    
     }
 
     const [homeButtonHoverState, setHomeButtonHoverState] = useState(false);

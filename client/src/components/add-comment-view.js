@@ -2,8 +2,7 @@ import React, { useRef } from "react";
 import axios from 'axios'
 
 export default function DisplayAddCommentView(props){
-    const {setAddCommentViewState, setPostPageView, post, posts, communities, linkFlairs, comments, setComments, setPosts} = props;
-    const usernameInputRef = useRef(null);
+    const {setAddCommentViewState, setPostPageView, post, posts, communities, linkFlairs, comments, setComments, setPosts, user} = props;
     const commentInputRef = useRef(null);
 
     const updateCommentIDs = async (postID, commentID) => {
@@ -20,17 +19,15 @@ export default function DisplayAddCommentView(props){
     }
 
     const handleAddCommentOnClick = () => {
-        if (usernameInputRef.current.value === "") {
-            alert("Username cannot be empty");
-        } else if (commentInputRef.current.value === "") {
+        if (commentInputRef.current.value === "") {
             alert("Comment cannot be empty");
         } else if (commentInputRef.current.value.length > 500) {
             alert("Comment cannot be longer than 500 characters");
         } else {
-            const triggerCommentRequest = async (commentInputRef, usernameInputRef) => {
+            const triggerCommentRequest = async (commentInputRef) => {
                 const response = await axios.post('http://localhost:8000/phreddit/comment', {
                     content : commentInputRef,
-                    commentedBy : usernameInputRef,
+                    commentedBy : user.displayName,
                 });
                 const createdComment = response.data;
                 setComments((prevComments) => [...prevComments, createdComment])
@@ -38,7 +35,7 @@ export default function DisplayAddCommentView(props){
                 setAddCommentViewState(false);
                 setPostPageView({ ...post, commentIDs: [...post.commentIDs, createdComment._id] });
             }
-            triggerCommentRequest(commentInputRef.current.value, usernameInputRef.current.value);
+            triggerCommentRequest(commentInputRef.current.value);
             
         }
     }
@@ -51,9 +48,6 @@ export default function DisplayAddCommentView(props){
     return (
         <div className = "addCommentComponent" style = {{margin: "15px", height: "160px", display: "flex", flexDirection: "column", justifyContent: "space-between"}}>
             <div style = {{fontSize: "24px", fontWeight: "bold"}}>Add a Comment</div>
-            <div>
-                <input style = {{borderRadius: "15px", border: "none", backgroundColor: "#e5ebee", padding: "4px 6px"}} placeholder="Username*" ref={usernameInputRef}></input>
-            </div>
             <div>
                 <textarea style = {{borderRadius: "15px", border: "none", backgroundColor: "#e5ebee", padding: "4px 6px", height: "60px", width: "300px"}} placeholder="Add a Comment*" ref={commentInputRef}></textarea>
             </div>

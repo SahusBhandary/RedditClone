@@ -58,7 +58,7 @@ export default function DisplayPostPageView (props){
 
 /* A function that takes in an arbitrary array and displays posts in a div */
     const {setReplyViewState, setPostPageView, setAddCommentViewState, post, setTempPost, setClickedCommentState,
-        communities, posts, linkFlairs, comments, BuildThreadedList
+        communities, posts, linkFlairs, comments, BuildThreadedList, user
     } = props;
 
     function sortByActiveComment(commentArray){
@@ -144,7 +144,7 @@ export default function DisplayPostPageView (props){
             <div style = {{borderBottom: "1px solid black"}}> </div>
             <div>
                 {post.commentIDs.map((commentID, index) => {
-                    return <DisplayComments setClickedCommentState={setClickedCommentState} setTempPost={setTempPost} post={post} setPostPageView={setPostPageView} setReplyViewState={setReplyViewState} commentID={commentID} key={index} comments={comments} BuildThreadedList={BuildThreadedList}/>
+                    return <DisplayComments user={user} setClickedCommentState={setClickedCommentState} setTempPost={setTempPost} post={post} setPostPageView={setPostPageView} setReplyViewState={setReplyViewState} commentID={commentID} key={index} comments={comments} BuildThreadedList={BuildThreadedList}/>
                 })}
             </div>
         </div>

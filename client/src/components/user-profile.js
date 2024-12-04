@@ -1,0 +1,285 @@
+import { useState } from 'react';
+import { DisplayPosts } from './display-post';
+import { DisplayComments } from './post-page-view';
+import Post from './post';
+import axios from 'axios';
+
+export function DisplayUserPosts(props){
+    const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
+        setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, displayCommunityName = true,
+        posts, communities, comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState, setEditPostState, setTempPost
+    } = props;
+
+    const incrementViewCount = async(postID) => {
+        const response = await axios.put(`http://localhost:8000/phreddit/post/${postID}/increaseViewCount`, {});
+        const updatedPost = response.data;
+        setPosts((prevPosts) => 
+            prevPosts.map((prevPost) =>
+                prevPost._id === updatedPost._id ? { ...prevPost, ...updatedPost } : prevPost
+            )
+        );
+        return updatedPost;
+    }
+
+    const incrementUpvoteCount = async(postID) => {
+        const response = await axios.put(`http://localhost:8000/phreddit/post/${postID}/upvoteCount`, {});
+        const updatedPost = response.data;
+        setPosts((prevPosts) => 
+            prevPosts.map((prevPost) => 
+                prevPost._id === updatedPost._id ? { ...prevPost, ...updatedPost } : prevPost
+            )
+        );
+        return updatedPost.upvoteCount;
+    }
+
+    const incrementDownvoteCount = async(postID) => {
+        const response = await axios.put(`http://localhost:8000/phreddit/post/${postID}/downvoteCount`, {});
+        const updatedPost = response.data;
+        setPosts((prevPosts) => 
+            prevPosts.map((prevPost) => 
+                prevPost._id === updatedPost._id ? { ...prevPost, ...updatedPost } : prevPost
+            )
+        );
+        return updatedPost.downvoteCount;
+    }
+    
+    const handlePostOnClick = async (post) =>{
+        setEditPostState(true);
+        setUserProfileState(false);
+        setTempPost(post);
+    }
+    
+    
+    return(
+      <div className = "mainContentSection" style={{maxHeight: "650px", overflowY: "scroll", width: "99%", padding: "5px"}}>
+          {postArray.map((post, index) => (
+              <Post 
+                key={index} 
+                post={post} 
+                handlePostOnClick={handlePostOnClick} 
+                displayCommunityName={displayCommunityName}
+                posts = {posts}
+                comments = {comments}
+                communities = {communities}
+                linkFlairs = {linkFlairs}
+                BuildThreadedList = {BuildThreadedList}
+                threadedList = {threadedList}
+                setThreadedList = {setThreadedList}
+                incrementUpvoteCount = {incrementUpvoteCount}
+                incrementDownvoteCount = {incrementDownvoteCount}
+                user={user}
+              />
+          ))}
+      </div>
+    )
+}
+
+export function DisplayCommentList(props){
+    const {comments} = props;
+    console.log(comments);
+    
+    function GetTimestamp(date) {
+        let timeDifference = new Date().getTime() - date.getTime();
+        let timeStamp = 0; 
+        let unitOfTime = "";
+        if (timeDifference < 86400000) {
+          if (timeDifference < 60000) {
+            timeStamp = Math.round((timeDifference / 1000)); // seconds
+            unitOfTime = "second(s)";
+          } else if (timeDifference < 3600000) {
+            timeStamp = Math.round((timeDifference / 60000)); // minutes
+            unitOfTime = "minute(s)";
+          } else {
+            timeStamp = Math.round((timeDifference / 3600000)); // hours
+            unitOfTime = "hour(s)";
+          }
+        }
+        if (timeDifference > 86400000 && timeDifference < 2629746000) { 
+          timeStamp = Math.floor(timeDifference / 86400000); // days
+          unitOfTime = "day(s)";
+        }
+        if (timeDifference > 2629746000 && timeDifference < 31556952000) {
+          timeStamp = Math.floor(timeDifference / 2629746000); // months
+          unitOfTime = "month(s)";
+        }
+        if (timeDifference > 31556952000) {
+          timeStamp = Math.floor(timeDifference / 31556952000); // years
+          unitOfTime = "year(s)";
+        }
+        return timeStamp + " " + unitOfTime;
+    }
+
+    return (
+        <div>
+            {comments.map((comment, index) => (
+                <div className="comment" key={index}>
+                    <div>
+                        {comment.commentedBy + " · " + GetTimestamp(new Date(comment.commentedDate))}
+                    </div>
+                    <div>
+                        {comment.content}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export function DisplayCommunityList(props) {
+    const {handleCommunityNameOnClick, communities} = props;   
+    const GetCommunityName = () => {
+        const solutionArray = [];
+        const communityArray = communities;
+        for (let i = 0; i < communityArray.length; i++) {
+            solutionArray.push(communityArray[i].name);
+        }
+        return solutionArray;
+    }
+    const communityNames = GetCommunityName();
+
+    /* Returns a list of all community names */
+
+    return (
+        <div className = "communityList">
+            {communityNames.map((name, index) => (
+               <div name = "communityItem" style = {{padding: "2px 6px", margin: "5px 5px 5px 0px", borderRadius: "15px", cursor: "pointer"}}key={index} onClick={() => handleCommunityNameOnClick(name)}>
+                    {name}
+               </div>
+            ))}
+        </div>
+    );
+}
+
+export default function DisplayUserProfile(props){  
+    const {user, handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
+        setCommunityViewState, setPostPageView, setPostArray, setAddCommentViewState, displayCommunityName = true,
+        posts, communities, comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, setUserProfileState, setCreateCommunityButtonState, setHomeButtonState, setEditPostState,
+        setTempPost
+    } = props;
+    const memberSince = new Date(user.createdAt).toString();
+    const [communityOnClickState, setCommunityOnClickState] = useState(false);
+    const [postOnClickState, setPostOnClickState] = useState(false);
+    const [commentOnClickState, setCommentOnClickState] = useState(false);
+    
+
+    const handleCommunityNameOnClick = (communityName) => {
+        setCreateCommunityButtonState(false);
+        setHomeButtonState(false);
+        setCommunityViewState(communityName);
+        setHomePageState(false);
+        handleSearchBarOnEnter(false);
+        setCreatePostState(false);
+        setCreateCommunity(false);
+        setPostPageView(false);
+        setAddCommentViewState(false);
+        setUserProfileState(false);    
+    }
+
+    function getCommunitiesFromUser (displayName){
+        let res = []
+        for (let i = 0; i < communities.length; i++){
+            if (communities[i].createdBy === (displayName)) {
+                res.push(communities[i]);
+            }
+        }
+        return res;
+    }
+
+    function getPostsFromUser (displayName) {
+        let res = []
+        for (let i = 0; i < posts.length; i++){
+            if (posts[i].postedBy === displayName){
+                res.push(posts[i]);
+            }
+        }
+        return res;
+    }
+
+    function getCommentsFromUser (displayName) {
+        let res = [];
+        for (let i = 0; i < comments.length; i++){
+            if (comments[i].commentedBy === displayName){
+                res.push(comments[i]);
+            }
+        }
+        return res;
+    }
+    
+    
+    
+    const communityArray = getCommunitiesFromUser(user.displayName);
+    const userPostArray = getPostsFromUser(user.displayName);
+    const userCommentArray = getCommentsFromUser(user.displayName);
+    console.log(userCommentArray);
+    
+    
+
+    const communityOnClick = () => {
+        /* returns an array of all communities created by the user */
+        setCommunityOnClickState(true);
+        setPostOnClickState(false);
+        setCommentOnClickState(false);
+
+    }
+
+    const postOnClick = () => {
+        setPostOnClickState(true);
+        setCommunityOnClickState(false);
+        setCommentOnClickState(false);
+    }
+
+    const commentOnClick = () => {
+        setPostOnClickState(false);
+        setCommunityOnClickState(false);
+        setCommentOnClickState(true);
+    }
+    
+
+    return (
+        <div style={{ margin: "10px", display: "block", width: "100%"}}>
+            <div style={{ borderBottom: "1px solid grey" }}>
+                <div>
+                    <div style={{fontWeight: "bold", fontSize: "24px"}}>{user.displayName}</div>
+                    <div style={{fontWeight: "bold", fontSize: "14px", color: "grey"}}>u/{user.displayName}</div>
+                    <div>Email: {user.email}</div>
+                    <div>Member Since: {memberSince}</div>
+                    <div>Reputation: {user.reputation} </div>
+                </div>
+                <div>
+                    <button className = "userProfileButton" onClick = {communityOnClick}> Communities </button>
+                    <button className = "userProfileButton" onClick = {postOnClick}> Posts </button>
+                    <button className = "userProfileButton" onClick = {commentOnClick}> Comments </button>
+                </div>
+            </div>
+
+            <div>
+                {communityOnClickState && <DisplayCommunityList handleCommunityNameOnClick={handleCommunityNameOnClick} communities={communityArray}/>}
+                {postOnClickState && <DisplayUserPosts handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                    setCreatePostState = {setCreatePostState}
+                    setCreateCommunity = {setCreateCommunity}
+                    setHomePageState={setHomePageState}
+                    setCommunityViewState = {setCommunityViewState}
+                    setPostPageView = {setPostPageView}
+                    postArray = {userPostArray}
+                    setPostArray = {setPostArray}
+                    setAddCommentViewState = {setAddCommentViewState}
+                    posts = {posts}
+                    comments = {comments}
+                    communities = {communities}
+                    linkFlairs = {linkFlairs}
+                    BuildThreadedList = {BuildThreadedList}
+                    threadedList = {threadedList}
+                    setThreadedList = {setThreadedList}
+                    setPosts = {setPosts}
+                    user={user}
+                    setUserProfileState = {setUserProfileState}
+                    setEditPostState = {setEditPostState}
+                    setTempPost = {setTempPost}
+                />}
+                {commentOnClickState && <DisplayCommentList 
+                    comments = {userCommentArray}
+                />}
+            </div>
+        </div>
+    )
+}

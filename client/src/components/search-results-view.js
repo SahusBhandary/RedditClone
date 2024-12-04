@@ -17,7 +17,7 @@ function newestPost(postArray) {
 export default function DisplaySearchView(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, searchResultValue,
-        BuildThreadedList, communities, linkFlairs, posts, comments, setPosts, user
+        BuildThreadedList, communities, linkFlairs, posts, comments, setPosts, user, setUserProfileState
     } = props;
 
     
@@ -118,6 +118,7 @@ export default function DisplaySearchView(props){
                     BuildThreadedList = {BuildThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
                 {oldestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -136,6 +137,7 @@ export default function DisplaySearchView(props){
                     BuildThreadedList = {BuildThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
                 {activePostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -154,6 +156,7 @@ export default function DisplaySearchView(props){
                     BuildThreadedList = {BuildThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
             </div>
         </div>

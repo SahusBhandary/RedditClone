@@ -23,7 +23,6 @@ export default function DisplayWelcomePage(props) {
                 const tokenResponse = await axios.get('http://localhost:8000/phreddit/getUserCookie', {
                     withCredentials: true,
                 });
-                console.log(tokenResponse);
                 
 
                 if (tokenResponse?.data){

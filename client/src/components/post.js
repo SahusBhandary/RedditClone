@@ -90,7 +90,6 @@ export default function Post(props){
 
 
     let upvoteCount = post.upvoteCount;
-    console.log(user);
     const upvoteOnClick = async (post) => {
         if (user.reputation >= 50){
             upvoteCount = await incrementUpvoteCount(post._id);

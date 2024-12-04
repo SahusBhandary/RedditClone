@@ -183,7 +183,7 @@ app.post('/phreddit/linkflair', async (req, res) => {
 })
 
 app.post('/phreddit/community', async (req, res) => {
-    const {name, description} = req.body;
+    const {name, description,createdBy} = req.body;
     
     try {
         const newCommunity = new Community({
@@ -193,6 +193,7 @@ app.post('/phreddit/community', async (req, res) => {
             startDate: new Date(),
             members: [], 
             memberCount: 0,
+            createdBy: createdBy,
         });
         const savedCommunity = await newCommunity.save();
         res.status(201).json(savedCommunity);
@@ -358,6 +359,18 @@ app.put('/phreddit/post/:id/downvoteCount', async(req, res) => {
     } catch (error) {
         console.error("Error incrementing downvote count:", error);
         res.status(500).json({ message: "Error incrementing downvote count", error });
+    }
+})
+
+app.put('/phreddit/post/:id/updatePost', async(req, res) => {
+    const { id } = req.params;
+    const {title, content, linkFlairID, postedBy} = req.body;
+
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            {}
+        )
     }
 })
 

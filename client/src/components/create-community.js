@@ -2,10 +2,9 @@ import React, { useRef } from 'react';
 import axios from 'axios';
 
 export default function CreateCommunity(props) {
-    const {setCreateCommunity, setCommunityViewState, posts, communities, comments, linkFlairs, setCommunities} = props 
+    const {setCreateCommunity, setCommunityViewState, posts, communities, comments, linkFlairs, setCommunities, user} = props 
     const communityNameInput = useRef(null);
     const descriptionInput = useRef(null);
-    const usernameInput = useRef(null);
 
     const GenerateCommunityID = () => {
         const communitiesArray = communities;
@@ -23,14 +22,13 @@ export default function CreateCommunity(props) {
             alert("Community description cannot be empty");
         } else if (descriptionInput.current.value.length > 500) {
             alert("Community description cannot be more than 500 characters");
-        } else if (usernameInput.current.value === "") {
-            alert("Username cannot be empty");
-        } else {
+        }  else {
 
             const triggerCommunityRequest = async () => {
                 const response = await axios.post("http://localhost:8000/phreddit/community", {
                     name: communityNameInput.current.value,
-                    description: descriptionInput.current.value
+                    description: descriptionInput.current.value,
+                    createdBy: user.displayName
                 });
                 const createdCommunity = response.data;
                 setCommunities((prevCommunities) => [...prevCommunities, createdCommunity]);
@@ -49,7 +47,6 @@ export default function CreateCommunity(props) {
             <div id="createCommunityHeading" >Create Community</div>
             <input placeholder="Community Name *" ref={communityNameInput} style = {{padding: "5px", margin: "10px 0px 5px 0px"}}></input>
             <input placeholder="Description * " ref={descriptionInput} style = {{padding: "5px", marginBottom: "5px"}}></input>
-            <input placeholder="Username * " ref={usernameInput} style = {{padding: "5px", marginBottom: "5px"}}></input>
             <button onClick={onEngenderCommunityClick}>Engender Community</button>
         </div>
     );

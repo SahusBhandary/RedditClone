@@ -7,7 +7,7 @@ export default function DisplayBanner(props) {
         setCommunityViewState, setPostPageView, setPostArray, setAddCommentViewState, 
         createPostButtonState, setCreatePostButtonState, setHomeButtonState,
         setCreateCommunityButtonState, setCommunityNameLinkState, setSearchResultValue, setCommunityName, posts, comments,
-        BuildThreadedList, user, guestUserState, setCancelRequestState, setLogOutState
+        BuildThreadedList, user, guestUserState, setCancelRequestState, setLogOutState, setUserProfileState
     } = props;
 
     function findPostsFromCommentID(searchCommentID) {
@@ -70,7 +70,6 @@ export default function DisplayBanner(props) {
             postArray.push(postsFromComments);
         }
 
-        console.log("Post Array: ", postArray);
         
         
         let postSet = new Set();
@@ -106,6 +105,7 @@ export default function DisplayBanner(props) {
         setAddCommentViewState(false);
         setSearchResultValue(searchBarRef.current.value);
         setCommunityName(true);
+        setUserProfileState(false);
     }
 
     const homeButtonOnClick = () => {
@@ -121,6 +121,7 @@ export default function DisplayBanner(props) {
         setPostPageView(false);
         setAddCommentViewState(false);
         setCommunityName(true);
+        setUserProfileState(false);
     }
 
     const createPostOnClick = () => {
@@ -137,6 +138,7 @@ export default function DisplayBanner(props) {
             setPostPageView(false);
             setAddCommentViewState(false);
             setCommunityName(true);
+            setUserProfileState(false);
         }
         
     }
@@ -150,12 +152,28 @@ export default function DisplayBanner(props) {
 
     const userProfileButtonText = guestUserState ? "Guest" : user.displayName;
 
+    const userProfileOnClick = () => {
+        setCommunityNameLinkState(false);
+        setCreateCommunityButtonState(false);
+        setHomeButtonState(false);
+        setCreatePostButtonState(false);
+        setHomePageState(false);
+        handleSearchBarOnEnter(false);
+        setCreatePostState(false);
+        setCreateCommunity(false);
+        setCommunityViewState(false);
+        setPostPageView(false);
+        setAddCommentViewState(false);
+        setCommunityName(false);
+        setUserProfileState(true);
+    }
+
     return (
         <div className = "bannerComponent">
             <div id = "logo" onClick = {homeButtonOnClick}> Phreddit </div>
             <input id = "searchBar" type = "text" placeholder = "Search Phreddit..." ref={searchBarRef} onKeyDown = {e => e.key === 'Enter' ? searchBarOnEnter() : ""}/>
             <div style={{display: "flex", gap: "5px"}}>
-                <button id = "createPostButton">{userProfileButtonText}</button>
+                <button id = "createPostButton" onClick={userProfileOnClick}>{userProfileButtonText}</button>
                 <button id = "createPostButton" onClick = {createPostOnClick} style = {{backgroundColor: createPostHoverState || createPostButtonState ? "#ff4500" : "#e5ebee", backgroundColor: guestUserState ? "darkgray" : ""}} onMouseEnter={() => setCreatePostHoverState(true)} onMouseLeave={() => setCreatePostHoverState(false)}> Create Post </button>
                 <button id = "createPostButton" onClick={logoutOnClick}>Logout</button>
             </div>

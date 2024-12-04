@@ -17,7 +17,7 @@ function newestPost(postArray) {
 export default function DisplayHomepage(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, posts,
-        comments, linkFlairs, communities, BuildThreadedList, threadedList, setThreadedList, setPosts, user} = props;
+        comments, linkFlairs, communities, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState} = props;
 
     const sortByActive = (postArray) => {
         const allComments = [];
@@ -119,6 +119,7 @@ export default function DisplayHomepage(props){
                     setThreadedList = {setThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
                 {oldestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -139,6 +140,7 @@ export default function DisplayHomepage(props){
                     setThreadedList = {setThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
                 {activePostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -159,6 +161,7 @@ export default function DisplayHomepage(props){
                     setThreadedList = {setThreadedList}
                     setPosts = {setPosts}
                     user={user}
+                    setUserProfileState = {setUserProfileState}
                 />}
             </div>
         </div>

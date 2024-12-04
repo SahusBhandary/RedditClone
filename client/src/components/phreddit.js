@@ -11,11 +11,11 @@ import DisplaySearchView from './search-results-view';
 import DisplayAddCommentView from './add-comment-view';
 import DisplayAddReplyView from './add-reply-view';
 import DisplayWelcomePage from './welcome-page';
+import DisplayUserProfile from './user-profile';
+import EditPost from './edit-post-view';
 
 export default function Phreddit(props) {
   const {user, guestUserState, setCancelRequestState, setLogOutState, logOutState} = props; 
-  console.log(user);
-  console.log(guestUserState);
   
   //Import Data From Mongo
   const [posts, setPosts] = useState([]);
@@ -44,6 +44,11 @@ export default function Phreddit(props) {
   const [searchResultValue, setSearchResultValue] = useState("");
   const [displayCommunityName, setCommunityName] = useState(true);
   const [threadedList, setThreadedList] = useState([]);
+  const [userProfileState, setUserProfileState] = useState(false);
+  const [editPostState, setEditPostState] = useState(false);
+  const [editCommunityState, setEditCommunityState] = useState(false);
+  const [editCommentState, setEditCommentState] = useState(false);
+
   useEffect(() => {
     const fetchData = async () => {
       try{
@@ -138,6 +143,7 @@ if (logOutState){
         user={user}
         guestUserState = {guestUserState}
         setLogOutState = {setLogOutState}
+        setUserProfileState = {setUserProfileState}
       />
       <div className = "pageBody">
         <DisplayNavigationBar
@@ -166,6 +172,7 @@ if (logOutState){
           linkFlairs = {linkFlairs}
           guestUserState = {guestUserState}
           setLogOutState = {setLogOutState}
+          setUserProfileState = {setUserProfileState}
         />
         {homePageState && <DisplayHomepage
           handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -186,6 +193,7 @@ if (logOutState){
           setThreadedList = {setThreadedList}
           setPosts = {setPosts}
           user={user}
+          setUserProfileState = {setUserProfileState}
         />}
         {createPostViewState && <CreatePost 
         setHomePageState={setHomePageState}
@@ -201,6 +209,7 @@ if (logOutState){
         setLinkFlairs = {setLinkFlairs}
         setCommunities = {setCommunities}
         user={user}
+        setUserProfileState = {setUserProfileState}
         />}
         {createCommunityViewState && <CreateCommunity
         setCreateCommunity={setCreateCommunity}
@@ -210,6 +219,8 @@ if (logOutState){
         communities = {communities}
         linkFlairs = {linkFlairs}
         setCommunities = {setCommunities}
+        setUserProfileState = {setUserProfileState}
+        user = {user}
         />} 
         {postPageViewState && <DisplayPostPageView 
         setClickedCommentState={setClickedCommentState} 
@@ -224,6 +235,7 @@ if (logOutState){
         linkFlairs = {linkFlairs}
         BuildThreadedList = {BuildThreadedList}
         user={user}
+        setUserProfileState = {setUserProfileState}
         />}
         {communityViewState && <DisplayCommunityView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -244,6 +256,7 @@ if (logOutState){
         BuildThreadedList = {BuildThreadedList}
         setPosts = {setPosts}
         user={user}
+        setUserProfileState = {setUserProfileState}
         />}
         {searchBarState && <DisplaySearchView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -263,6 +276,7 @@ if (logOutState){
         BuildThreadedList = {BuildThreadedList}
         setPosts = {setPosts}
         user={user}
+        setUserProfileState = {setUserProfileState}
        />}
        {addCommentViewState && <DisplayAddCommentView 
         setAddCommentViewState={setAddCommentViewState} 
@@ -274,6 +288,7 @@ if (logOutState){
         linkFlairs = {linkFlairs}
         setComments = {setComments}
         setPosts = {setPosts}
+        user={user}
        />}
        {replyViewState && <DisplayAddReplyView 
         clickedComment={clickedComment} 
@@ -286,6 +301,57 @@ if (logOutState){
         linkFlairs = {linkFlairs}
         setComments = {setComments}
         setPosts = {setPosts}
+        user={user}
+       />}
+       {userProfileState && <DisplayUserProfile 
+        handleSearchBarOnEnter = {handleSearchBarOnEnter}
+        setCreatePostState = {setCreatePostState}
+        setCreateCommunity = {setCreateCommunity}
+        setHomePageState={setHomePageState}
+        setCommunityViewState = {setCommunityViewState}
+        setPostPageView = {setPostPageView}
+        postArray = {postArray}
+        setPostArray = {setPostArray}
+        setAddCommentViewState = {setAddCommentViewState}
+        setCreatePostButtonState = {setCreatePostButtonState}
+        homeButtonState = {homeButtonState}
+        setHomeButtonState = {setHomeButtonState}
+        createCommunityButtonState = {createCommunityButtonState}
+        setCreateCommunityButtonState = {setCreateCommunityButtonState}
+        communityNameLinkState = {communityNameLinkState}
+        setCommunityNameLinkState = {setCommunityNameLinkState}
+        communityViewState = {communityViewState}
+        setCommunityName = {setCommunityName}
+        displayCommunityName = {displayCommunityName}
+        posts = {posts}
+        comments = {comments}
+        communities = {communities}
+        linkFlairs = {linkFlairs}
+        user = {user}
+        guestUserState = {guestUserState}
+        setLogOutState = {setLogOutState}
+        setUserProfileState = {setUserProfileState}
+        BuildThreadedList = {BuildThreadedList}
+        setPosts = {setPosts}
+        setEditPostState = {setEditPostState}
+        setTempPost = {setTempPost}
+       />}
+       {editPostState && <EditPost 
+        tempPost = {tempPost}
+        setHomePageState={setHomePageState}
+        setCreatePostState = {setCreatePostState}
+        otherInputState = {otherInputState}
+        setOtherInputState = {setOtherInputState}
+        setCreatePostButtonState = {setCreatePostButtonState}
+        posts = {posts}
+        comments = {comments}
+        communities = {communities}
+        linkFlairs = {linkFlairs}
+        setPosts = {setPosts}
+        setLinkFlairs = {setLinkFlairs}
+        setCommunities = {setCommunities}
+        user={user}
+        setUserProfileState = {setUserProfileState}
        />}
       </div>
 

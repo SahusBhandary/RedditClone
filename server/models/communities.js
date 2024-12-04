@@ -8,6 +8,7 @@ const CommunitySchema = new mongoose.Schema({
     postIDs: [{type: Schema.Types.ObjectID, ref: 'Post'}],
     startDate: {type: Date, required: true, default: new Date()},
     members: {type: [String], required: true},
-    memberCount: {type: Number}
+    memberCount: {type: Number},
+    createdBy: {type: String, required: true}
 });
 module.exports = mongoose.model('Community', CommunitySchema);

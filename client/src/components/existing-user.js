@@ -21,13 +21,11 @@ export default function DisplayExistingUser(props) {
                     password: passwordRef.current.value,
                 }
             })
-            console.log(response.data.user);
             
             setExistingUserState(false);
             setUser(response.data.user);
         }
         catch (error){
-            console.log(error);
             alert("email or password is incorrect");
         }
     }
