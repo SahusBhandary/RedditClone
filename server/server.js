@@ -242,7 +242,7 @@ app.put('/phreddit/community/:id/removePostID', async(req, res) => {
     const { id } = req.params;
     const { postID } = req.body;
 
-    try{
+    try {
         const updatedCommunity = await Community.findByIdAndUpdate(
             id,
             { $pull: {postIDs: postID }},
@@ -266,8 +266,8 @@ app.put('/phreddit/post/:id/addCommentID', async(req, res) => {
     try{
         const updatedPost = await Post.findByIdAndUpdate(
             id,
-            { $push : {commentIDs: commentID}},
-            { new: true},
+            { $push : { commentIDs: commentID } },
+            { new: true },
         )
         if (!updatedPost){
             return res.status(404).json({ message: "Post not found"});

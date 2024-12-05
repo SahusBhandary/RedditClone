@@ -105,22 +105,21 @@ export default function EditPost(props) {
         });
 
         const updatedCommunity = response.data;
-        setCommunities((prevCommunities) =>
-            prevCommunities.map((community) =>
+        console.log(updatedCommunity);
+        
+        setCommunities((prevCommunities) => {
+            console.log("Previous Communities:", prevCommunities);
+            console.log("Updated Community:", updatedCommunity);
+            return prevCommunities.map((community) =>
                 community._id === updatedCommunity._id ? updatedCommunity : community
-            )
-        );
+            );
+        });
     }
-
-    console.log("communities: ", communities);
-    console.log("temp post: ", tempPost);
 
     function GetCommunityFromPost(post){
         let postID = post._id;
         const communityArray = communities;
         for (let i = 0; i < communityArray.length; i++){
-            console.log("1", communityArray[i].postIDs);
-            console.log("2", postID.toString());
             if (communityArray[i].postIDs.includes(postID)) {
                 return communityArray[i];
             }
@@ -137,52 +136,44 @@ export default function EditPost(props) {
         // setHomePageState(false);
         // setCreatePostState(true);
     }
-
-    console.log(GetLinkFlairFromID(tempPost.linkFlairID).content);
-    console.log(tempPost._id);
-    
     
     let chosenLinkFlair;
-    const triggerEditPostRequest = async () => {
-        try {
-            const response = await axios.put(`http://localhost:8000/phreddit/post/${tempPost._id}/updatePost`, {
-                title: postTitleRef.current.value,
-                content: postContentRef.current.value,
-                linkFlairID: chosenLinkFlair._id,
-                postedBy: user.displayName,
-            });
-            const updatedPost = response.data;
-            console.log('Updated Document:', response.data);
-            let prevCommunityID = GetCommunityFromPost(tempPost)._id
-            console.log("postCommunityRef: ", postCommunityRef);
-            
-            let newCommunityID = GetCommunityFromCommunityName(postCommunityRef)
-            console.log("Prev Community ID: ", prevCommunityID);
-            console.log("new Community ID: ", newCommunityID);
-            
-            
-            UpdatePostIDs(prevCommunityID, newCommunityID, tempPost._id)
-            setPosts((prevPosts) =>
-                prevPosts.map((post) =>
-                    post._id === updatedPost._id ? updatedPost : post
-                )
-            );
-        } catch (error) {
-            console.error('Error updating resource:', error.response?.data || error.message);
-        }
+    const triggerEditPostRequest = async (postCommunityRef, chosenLinkFlair) => {
+        const response = await axios.put(`http://localhost:8000/phreddit/post/${tempPost._id}/updatePost`, {
+            title: postTitleRef.current.value,
+            content: postContentRef.current.value,
+            linkFlairID: chosenLinkFlair._id,
+            postedBy: user.displayName,
+        });
+        const updatedPost = response.data;
+        let prevCommunityID = GetCommunityFromPost(tempPost)._id
+        console.log(postCommunityRef);
         
+        let newCommunityID = GetCommunityFromCommunityName(postCommunityRef)._id
+        console.log()
+        setPosts((prevPosts) =>
+            prevPosts.map((post) =>
+                post._id === updatedPost._id ? updatedPost : post
+            )
+        );
         
+        UpdatePostIDs(prevCommunityID, newCommunityID, tempPost._id)
+        
+        // try {
+
+        // } catch (error) {
+        //     console.error('Error updating resource:', error.response?.data || error.message);
+        // }    
     }
 
     const onMakeChangeButtonClick = async () => {
-
         chosenLinkFlair = await chooseLinkFlair();
-        triggerEditPostRequest(chosenLinkFlair);
+        console.log(postCommunityRef.current.value);
+        
+        triggerEditPostRequest(postCommunityRef.current.value, chosenLinkFlair);
         setEditPostState(false);
         setUserProfileState(true);
     }
-
-    console.log("Get Community From Post: ", GetCommunityFromPost(tempPost));
 
     return (
         <div className = "createPostComponent">
