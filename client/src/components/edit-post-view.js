@@ -4,8 +4,9 @@ import axios from 'axios';
 
 
 export default function EditPost(props) {
-    const {setHomePageState, setCreatePostState, otherInputState, setOtherInputState, setCreatePostButtonState,
-        posts, comments, linkFlairs, communities, setPosts, setLinkFlairs, setCommunities, user, tempPost, setEditPostState, setUserProfileState
+    const {otherInputState, setOtherInputState,
+        linkFlairs, communities, setPosts, setLinkFlairs, setCommunities, 
+        user, tempPost, setEditPostState, setUserProfileState
     } = props
     
     /* Returns a list of all community names */

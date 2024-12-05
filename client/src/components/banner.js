@@ -7,7 +7,7 @@ export default function DisplayBanner(props) {
         setCommunityViewState, setPostPageView, setPostArray, setAddCommentViewState, 
         createPostButtonState, setCreatePostButtonState, setHomeButtonState,
         setCreateCommunityButtonState, setCommunityNameLinkState, setSearchResultValue, setCommunityName, posts, comments,
-        BuildThreadedList, user, guestUserState, setCancelRequestState, setLogOutState, setUserProfileState
+        BuildThreadedList, user, guestUserState, setCancelRequestState, setLogOutState, setUserProfileState, homePageState
     } = props;
 
     function findPostsFromCommentID(searchCommentID) {
@@ -104,16 +104,21 @@ export default function DisplayBanner(props) {
         setPostPageView(false);
         setAddCommentViewState(false);
         setSearchResultValue(searchBarRef.current.value);
-        setCommunityName(true);
+        setCommunityName(false);
         setUserProfileState(false);
     }
+    console.log(homePageState);
+    
 
     const homeButtonOnClick = () => {
         setCommunityNameLinkState(false);
         setCreateCommunityButtonState(false);
-        setHomeButtonState(false);
+        setHomeButtonState(true);
         setCreatePostButtonState(false);
-        setHomePageState(true);
+        console.log("Setting HomePageState to true");
+        if(homePageState == false){
+            setHomePageState(true);
+        }
         handleSearchBarOnEnter(false);
         setCreatePostState(false);
         setCreateCommunity(false);

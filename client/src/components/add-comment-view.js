@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import axios from 'axios'
 
 export default function DisplayAddCommentView(props){
-    const {setAddCommentViewState, setPostPageView, post, posts, communities, linkFlairs, comments, setComments, setPosts, user} = props;
+    const {setAddCommentViewState, setPostPageView, post, setComments, setPosts, user} = props;
     const commentInputRef = useRef(null);
 
     const updateCommentIDs = async (postID, commentID) => {

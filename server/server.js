@@ -399,6 +399,40 @@ app.put('/phreddit/post/:id/updatePost', async(req, res) => {
     }
 });
 
+app.put('/phreddit/community/:id/updateCommunity', async(req, res) => {
+    const { id } = req.params;
+    const { name, description } = req.body;
+
+    try{
+        const updatedCommunity = await Community.findByIdAndUpdate(
+            id,
+            { $set: { name, description } },
+            { new : true } 
+        );
+        res.status(200).json(updatedCommunity);
+    }
+    catch (error) {
+        res.status(500).json({ message: "Error updating community", error});
+    }
+});
+
+app.put('/phreddit/comment/:id/updateComment', async(req, res) => {
+    const { id } = req.params;
+    const { content } = req.body;
+    
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $set: { content } },
+            { new : true }
+        );
+        res.status(200).json(updatedComment);
+    }
+    catch(error) {
+        res.status(500).json({ message: "Error Updating Comments", error});
+    }
+});
+
 app.post('/phreddit/register', async (req, res) => {
     const {firstName, lastName, email, displayName, password} = req.body;
     const saltRounds = 10;

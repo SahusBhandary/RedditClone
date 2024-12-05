@@ -13,6 +13,8 @@ import DisplayAddReplyView from './add-reply-view';
 import DisplayWelcomePage from './welcome-page';
 import DisplayUserProfile from './user-profile';
 import EditPost from './edit-post-view';
+import EditCommunity from './edit-community-view';
+import EditComment from './edit-comment-view';
 
 export default function Phreddit(props) {
   const {user, guestUserState, setCancelRequestState, setLogOutState, logOutState} = props; 
@@ -35,6 +37,8 @@ export default function Phreddit(props) {
   const [otherInputState, setOtherInputState] = useState(false);
   const [addCommentViewState, setAddCommentViewState] = useState(false);
   const [tempPost, setTempPost] = useState(null);
+  const [tempCommunity, setTempCommunity] = useState(null);
+  const [tempComment, setTempComment] = useState(null);
   const [replyViewState, setReplyViewState] = useState(false);
   const [clickedComment, setClickedCommentState] = useState(null);
   const [createPostButtonState, setCreatePostButtonState] = useState(false);
@@ -49,6 +53,9 @@ export default function Phreddit(props) {
   const [editCommunityState, setEditCommunityState] = useState(false);
   const [editCommentState, setEditCommentState] = useState(false);
 
+  console.log("test");
+  
+  
   useEffect(() => {
     const fetchData = async () => {
       try{
@@ -144,6 +151,7 @@ if (logOutState){
         guestUserState = {guestUserState}
         setLogOutState = {setLogOutState}
         setUserProfileState = {setUserProfileState}
+        homePageState = {homePageState}
       />
       <div className = "pageBody">
         <DisplayNavigationBar
@@ -335,6 +343,10 @@ if (logOutState){
         setPosts = {setPosts}
         setEditPostState = {setEditPostState}
         setTempPost = {setTempPost}
+        setEditCommunityState = {setEditCommunityState}
+        setTempCommunity = {setTempCommunity}
+        setEditCommentState = {setEditCommentState}
+        setTempComment = {setTempComment}
        />}
        {editPostState && <EditPost 
         tempPost = {tempPost}
@@ -353,6 +365,20 @@ if (logOutState){
         user={user}
         setUserProfileState = {setUserProfileState}
         setEditPostState = {setEditPostState}
+       />}
+       {editCommunityState && <EditCommunity 
+        tempCommunity = {tempCommunity}
+        setCommunities = {setCommunities}
+        setUserProfileState = {setUserProfileState}
+        setEditCommunityState = {setEditCommunityState}
+        communities = {communities}
+       />}
+       {editCommentState && <EditComment 
+        tempComment = {tempComment}
+        setUserProfileState = {setUserProfileState}
+        setEditCommentState = {setEditCommentState}
+        comments = {comments}
+        setComments = {setComments}
        />}
       </div>
 
