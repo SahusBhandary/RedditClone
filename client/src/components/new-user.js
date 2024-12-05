@@ -1,7 +1,11 @@
 import { useRef } from 'react';
 import axios from 'axios';
+
 export default function DisplayNewUser(props) {
-    const { newUserState, setNewUserState, existingUserState, setExistingUserState, guestUserState, setGuestUserState, cancelRequestState, setCancelRequestState } = props
+    const { newUserState, setNewUserState, existingUserState,
+        setExistingUserState, guestUserState, setGuestUserState,
+        cancelRequestState, setCancelRequestState
+    } = props
 
     const firstNameRef = useRef(null);
     const lastNameRef = useRef(null);
@@ -15,8 +19,30 @@ export default function DisplayNewUser(props) {
     }
 
     /* if valid it should create a new user object and insert into database */
-    const newUserOnSubmit = () => {
+    const newUserOnSubmit = async () => {
         let createdUser = null;
+        const specialCharacters = new Set(["_", "-", "&", "'", "*"]);
+
+        const triggerCheckUserRequest = async (email, displayName) => {
+            /* send a GET request to check if email or display name has been taken */
+            const response = await axios.get("http://localhost:8000/phreddit/checkUser", {
+                params: { email, displayName }
+            });
+            const { emailExists, displayNameExists } = response.data;
+
+            if (emailExists) {
+                alert("email is already associated with an user");
+                return false;
+            }
+    
+            if (displayNameExists) {
+                alert("display name is already taken. please choose another one.");
+                return false;
+            }
+            
+            return true;
+        }
+
         const triggerUserRequest = async () => {
             /* send a POST request to create a new user */
             const response = await axios.post("http://localhost:8000/phreddit/register", {
@@ -27,6 +53,29 @@ export default function DisplayNewUser(props) {
                 password: passwordOneRef.current.value,
             });
             createdUser = response.data;
+        }
+
+        /* email validation */
+        let emailID = emailRef.current.value.substring(0,emailRef.current.value.indexOf("@"));
+        let domain = emailRef.current.value.substring(emailRef.current.value.indexOf("@")+1,);
+
+        console.log("domain: ", domain);
+
+        for (let i of specialCharacters) {
+            if (domain.includes(i)) {
+                alert("email domain shouldn't include special characters");
+                break;
+            }
+        }
+     
+        if ((passwordOneRef.current.value).includes(firstNameRef.current.value)) {
+            alert("password cannot contain first name");
+        } else if ((passwordOneRef.current.value).includes(lastNameRef.current.value)) {
+            alert("password cannot contain last name");
+        } else if ((passwordOneRef.current.value).includes(displayNameRef.current.value)) {
+            alert("password cannot contain display name");
+        } else if ((passwordOneRef.current.value).includes(emailID)) {
+            alert("password cannot contain email id");
         }
 
         if (passwordOneRef.current.value != passwordTwoRef.current.value) {
@@ -44,15 +93,18 @@ export default function DisplayNewUser(props) {
         } else if (passwordTwoRef.current.value === "") {
             alert("retype the password to confirm");
         } else {
-            triggerUserRequest();
-            /* upon successful creation of a new user, it should render the welcome page */
-            setCancelRequestState(false);
-            setNewUserState(false);
-            setExistingUserState(false);
-            setGuestUserState(false);
+            const isValid = await triggerCheckUserRequest(emailRef.current.value, displayNameRef.current.value);
+            if (isValid) {
+                triggerUserRequest();
+                /* upon successful creation of a new user, it should render the welcome page */
+                setCancelRequestState(false);
+                setNewUserState(false);
+                setExistingUserState(false);
+                setGuestUserState(false);
+            }
         }
     }
-
+    
     return (
         <div className = "newUserForm">
             <input placeholder = "First Name" ref = {firstNameRef}></input>
