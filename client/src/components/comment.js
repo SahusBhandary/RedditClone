@@ -1,12 +1,15 @@
 import React from "react";
 
 export default function DisplayComment(props){
-    const {comment, margin, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState} = props;
+    const {comment, margin, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, guestUserState} = props;
     const handleReplyOnClick = () => {
+      if(guestUserState == false){
         setReplyViewState(true);
         setPostPageView(false);
         setTempPost(post);
         setClickedCommentState(comment);
+      }
+        
 
     }
     function GetTimestamp(date) {
@@ -50,7 +53,7 @@ export default function DisplayComment(props){
                 {comment.content}
             </div>
             <div>
-                <button style = {{borderRadius: "15px", border: "none"}} onClick={handleReplyOnClick}>Reply</button>
+                <button style = {{borderRadius: "15px", border: "none", backgroundColor: guestUserState ? "darkgray" : ""}} onClick={handleReplyOnClick}>Reply</button>
             </div>
         </div>
     )

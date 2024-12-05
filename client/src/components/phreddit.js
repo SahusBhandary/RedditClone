@@ -244,6 +244,7 @@ if (logOutState){
         BuildThreadedList = {BuildThreadedList}
         user={user}
         setUserProfileState = {setUserProfileState}
+        guestUserState = {guestUserState}
         />}
         {communityViewState && <DisplayCommunityView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}

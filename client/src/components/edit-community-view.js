@@ -8,6 +8,18 @@ export default function EditCommunity(props) {
 
     console.log(tempCommunity);
 
+    /* 
+        Returns true if community name already exists, false otherwise
+    */
+    const sameCommunityName = (communityName) => {
+        for (let i = 0; i < communities.length; i++){
+            if (communities[i].name == communityName){
+                return true;
+            }
+        }
+        return false
+    }
+
     const onEngenderCommunityClick = () => {
         if (communityNameInput.current.value === "") {
             alert("Community name cannot be empty");
@@ -17,7 +29,10 @@ export default function EditCommunity(props) {
             alert("Community description cannot be empty");
         } else if (descriptionInput.current.value.length > 500) {
             alert("Community description cannot be more than 500 characters");
-        }  else {
+        } else if (sameCommunityName(communityNameInput.current.value)){
+            alert("Community Name Already exists")
+        }
+        else {
 
             const triggerEditCommunityRequest = async () => {
                 const response = await axios.put(`http://localhost:8000/phreddit/community/${tempCommunity._id}/updateCommunity`, {

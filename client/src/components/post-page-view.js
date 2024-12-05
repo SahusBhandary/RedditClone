@@ -2,7 +2,7 @@ import React from "react";
 import DisplayComment from "./comment";
 
 export function DisplayComments (props){
-    let {commentID, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, comments, BuildThreadedList, user} = props
+    let {commentID, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, comments, BuildThreadedList, user, guestUserState} = props
     const commentArray = []
     
     
@@ -46,6 +46,7 @@ export function DisplayComments (props){
                                 setPostPageView = {setPostPageView}
                                 setTempPost={setTempPost}
                                 setClickedCommentState={setClickedCommentState}
+                                guestUserState = {guestUserState}
                             />
                         )
                     );
@@ -58,7 +59,7 @@ export default function DisplayPostPageView (props){
 
 /* A function that takes in an arbitrary array and displays posts in a div */
     const {setReplyViewState, setPostPageView, setAddCommentViewState, post, setTempPost, setClickedCommentState,
-        communities, posts, linkFlairs, comments, BuildThreadedList, user
+        communities, posts, linkFlairs, comments, BuildThreadedList, user, guestUserState
     } = props;
 
     function sortByActiveComment(commentArray){
@@ -125,9 +126,12 @@ export default function DisplayPostPageView (props){
     let commentCount = commentList.length;
     
     const handleCommentButtonOnClick = () => {
-        setTempPost(post);
-        setAddCommentViewState(true);
-        setPostPageView(false);
+        if (guestUserState == false){
+            setTempPost(post);
+            setAddCommentViewState(true);
+            setPostPageView(false);
+        }
+        
     }
 
     return(
@@ -138,13 +142,13 @@ export default function DisplayPostPageView (props){
             <div style = {{marginTop: "5px"}}>{linkFlair}</div>
             <div style = {{marginTop: "20px"}}>{content}</div>
             <div style = {{display: "flex", justifyContent: "space-between", margin: "5px"}}>
-                <button style = {{borderRadius: "15px", border: "None"}} onClick={handleCommentButtonOnClick}> Add Comment </button>
+                <button style = {{borderRadius: "15px", border: "None", backgroundColor: guestUserState ? "darkgray" : ""}} onClick={handleCommentButtonOnClick}> Add Comment </button>
                 <div style = {{display: "inline-block"}}> Views: {views} Comments: {commentCount} Upvote Count: {post.upvoteCount - post.downvoteCount}</div>
             </div>
             <div style = {{borderBottom: "1px solid black"}}> </div>
             <div>
                 {post.commentIDs.map((commentID, index) => {
-                    return <DisplayComments user={user} setClickedCommentState={setClickedCommentState} setTempPost={setTempPost} post={post} setPostPageView={setPostPageView} setReplyViewState={setReplyViewState} commentID={commentID} key={index} comments={comments} BuildThreadedList={BuildThreadedList}/>
+                    return <DisplayComments user={user} setClickedCommentState={setClickedCommentState} setTempPost={setTempPost} post={post} setPostPageView={setPostPageView} setReplyViewState={setReplyViewState} commentID={commentID} key={index} comments={comments} BuildThreadedList={BuildThreadedList} guestUserState={guestUserState}/>
                 })}
             </div>
         </div>

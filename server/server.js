@@ -471,6 +471,42 @@ app.post('/phreddit/register', async (req, res) => {
     } catch (error) {
         res.status(500).json({message: "Error saving comment", error});
     }
+});
+
+app.delete('/phreddit/comment/:id', async(req, res) => {
+    const { id } = req.params;
+
+    try{
+        const deletedComment = await Comment.findByIdAndDelete(id);
+        res.send(200).json({message:"Comment Successfully deleted"})
+    }
+    catch(error){
+        res.send(500).json({message: "Error deleting comment"})
+    }
+})
+
+app.delete('/phreddit/post/:id', async(req, res) => {
+    const { id } = req.params;
+
+    try{
+        const deletedPost = await Post.findByIdAndDelete(id);
+        res.send(200).json({message:"Post Successfully deleted"})
+    }
+    catch(error){
+        res.send(500).json({message: "Error deleting post"})
+    }
+})
+
+app.delete('/phreddit/community/:id', async(req, res) => {
+    const { id } = req.params;
+
+    try{
+        const deletedCommunity = await Community.findByIdAndDelete(id);
+        res.send(200).json({message:"Community Successfully deleted"})
+    }
+    catch(error){
+        res.send(500).json({message: "Error deleting community"})
+    }
 })
 
 
