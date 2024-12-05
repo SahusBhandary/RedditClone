@@ -126,9 +126,30 @@ app.get('/phreddit/login', async (req, res) => {
     // }
     // catch (error){
     //     res.status(500).json({message: "Error Fetching User"});
-    // }
-    
-})
+    // }  
+});
+
+app.get('/phreddit/checkUser', async (req, res) => {
+    const { email, displayName } = req.query;
+    try {
+        const existingEmail = await User.findOne({ email: email });
+        const existingDisplayName = await User.findOne({ displayName: displayName });
+
+        if (existingEmail || existingDisplayName) {
+            return res.status(200).json({
+                emailExists: !!existingEmail,
+                displayNameExists: !!existingDisplayName,
+            });
+        }
+
+        res.status(200).json({
+            emailExists: false,
+            displayNameExists: false,
+        });
+    } catch (error) {
+        console.log("Error checking user: ", error);
+    }
+});
 
 app.get('/phreddit/getUserCookie', async(req,res) => {
     const token = req.cookies.token;
