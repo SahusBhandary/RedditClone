@@ -338,6 +338,8 @@ app.put('/phreddit/post/:id/increaseViewCount', async(req, res) => {
     }
 })
 
+
+
 app.put('/phreddit/user/:displayName/increaseReputation', async(req, res) =>{
     const { displayName } = req.params;
 
@@ -398,6 +400,38 @@ app.put('/phreddit/post/:id/downvoteCount', async(req, res) => {
             { new : true }
         );
         res.status(200).json(updatedPost);
+    } catch (error) {
+        console.error("Error incrementing downvote count:", error);
+        res.status(500).json({ message: "Error incrementing downvote count", error });
+    }
+})
+
+app.put('/phreddit/comment/:id/downvoteCount', async(req, res) => {
+    const { id } = req.params;
+    
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $inc : {downvoteCount: 1} }, 
+            { new : true }
+        );
+        res.status(200).json(updatedComment);
+    } catch (error) {
+        console.error("Error incrementing downvote count:", error);
+        res.status(500).json({ message: "Error incrementing downvote count", error });
+    }
+})
+
+app.put('/phreddit/comment/:id/upvoteCount', async(req, res) => {
+    const { id } = req.params;
+    
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $inc : {upvoteCount: 1} }, 
+            { new : true }
+        );
+        res.status(200).json(updatedComment);
     } catch (error) {
         console.error("Error incrementing downvote count:", error);
         res.status(500).json({ message: "Error incrementing downvote count", error });
