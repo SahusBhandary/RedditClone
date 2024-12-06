@@ -31,8 +31,17 @@ export default function DisplayNavigationBar(props) {
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState,
         setCreatePostButtonState, homeButtonState, setHomeButtonState, createCommunityButtonState, setCreateCommunityButtonState,
         communityNameLinkState, setCommunityNameLinkState, communityViewState, setCommunityName, displayCommunityName,
-        posts, communities, comments, linkFlairs, setLogOutState, guestUserState, setUserProfileState
+        posts, communities, comments, linkFlairs, setLogOutState, guestUserState, setUserProfileState, user, joinedCommunities, otherCommunities
     } = props;
+    let sortedArray = []
+    if(guestUserState == false){
+        
+        joinedCommunities(communities).map((community) => sortedArray.push(community))
+        otherCommunities(communities).map((community) => sortedArray.push(community))
+    }
+    else{
+        sortedArray = communities
+    }
     const handleCreateCommunityButtonOnClick = () => {
         if (guestUserState == false){
             setCommunityNameLinkState(false);
@@ -94,7 +103,7 @@ export default function DisplayNavigationBar(props) {
             <div className = "communitySection">
                 <div style = {{fontWeight: "bold", fontSize: "22px", marginBottom: "10px"}}> Communities </div>
                 <button id = "createCommunityButton" onClick={handleCreateCommunityButtonOnClick} style = {{width: "170px", backgroundColor: createCommunityButtonState || createCommunityButtonHoverState ? "#ff4500" : "#e5ebee", backgroundColor: guestUserState ? "darkgray" : ""}} onMouseEnter={() => setCreateCommunityButtonHoverState(true)} onMouseLeave={() => setCreateCommunityButtonHoverState(false)}> Create Community </button>
-                <DisplayCommunityList communityViewState={communityViewState} handleCommunityNameOnClick={handleCommunityNameOnClick} setCommunityNameLinkState={setCommunityNameLinkState} communityNameLinkState={communityNameLinkState} communities={communities}/>
+                <DisplayCommunityList communityViewState={communityViewState} handleCommunityNameOnClick={handleCommunityNameOnClick} setCommunityNameLinkState={setCommunityNameLinkState} communityNameLinkState={communityNameLinkState} communities={sortedArray} user={user}/>
             </div>
         </div>
     );

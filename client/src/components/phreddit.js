@@ -52,9 +52,9 @@ export default function Phreddit(props) {
   const [editPostState, setEditPostState] = useState(false);
   const [editCommunityState, setEditCommunityState] = useState(false);
   const [editCommentState, setEditCommentState] = useState(false);
+  const [joinedCommunityState, setJoinedCommunityState] = useState(false);
 
   console.log("test");
-  
   
   useEffect(() => {
     const fetchData = async () => {
@@ -90,6 +90,8 @@ export default function Phreddit(props) {
     return <div>Loading...</div>; 
   }
 
+console.log("comments: ", comments);
+
 function findComment(commentID){
   const commentArray = comments;
   for (let i = 0; i < commentArray.length; i++){
@@ -115,6 +117,56 @@ function BuildThreadedList(commentList){
     
     return res;
 }
+
+// Sorting by joined Communities
+const joinedCommunities = () => {
+  let res = []
+  for (let i = 0; i < communities.length; i++){
+    if (communities[i].members.includes(user.displayName)){
+      res.push(communities[i])
+    }
+  }
+  return res;
+}
+
+const otherCommunities = () => {
+  let res = []
+  for (let i = 0; i < communities.length; i++){
+    if (!(communities[i].members.includes(user.displayName))){
+      res.push(communities[i])
+    }
+  }
+  return res;
+}
+
+function GetPostFromPostID(postID) {
+  const postArray = posts;
+  for (let i = 0; i < postArray.length; i++) {
+      if (postArray[i]._id == postID) {
+          return postArray[i]
+      }
+  }
+}
+
+const subscribedPosts = () => {
+  let subscribedPosts = []
+  let userCommunities = joinedCommunities(communities)
+  for (let i = 0; i < userCommunities.length; i++){
+    if (userCommunities[i].members.includes(user.displayName)){
+      userCommunities[i].postIDs.map((postID) => subscribedPosts.push(GetPostFromPostID(postID)))
+    }
+  }
+  return subscribedPosts;
+}
+const otherPosts = () => {
+  let otherPosts = []
+  let userCommunities = otherCommunities(communities)
+  for (let i = 0; i < userCommunities.length; i++){
+    userCommunities[i].postIDs.map((postID) => otherPosts.push(GetPostFromPostID(postID)))
+  }
+  return otherPosts;
+}
+
 
 if (logOutState){
   return <DisplayWelcomePage/>
@@ -181,6 +233,9 @@ if (logOutState){
           guestUserState = {guestUserState}
           setLogOutState = {setLogOutState}
           setUserProfileState = {setUserProfileState}
+          user={user}
+          joinedCommunities = {joinedCommunities}
+          otherCommunities = {otherCommunities}
         />
         {homePageState && <DisplayHomepage
           handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -202,6 +257,9 @@ if (logOutState){
           setPosts = {setPosts}
           user={user}
           setUserProfileState = {setUserProfileState}
+          subscribedPosts = {subscribedPosts}
+          otherPosts = {otherPosts}
+          guestUserState = {guestUserState}
         />}
         {createPostViewState && <CreatePost 
         setHomePageState={setHomePageState}
@@ -218,6 +276,9 @@ if (logOutState){
         setCommunities = {setCommunities}
         user={user}
         setUserProfileState = {setUserProfileState}
+        joinedCommunities = {joinedCommunities}
+        otherCommunities = {otherCommunities}
+        guestUserState = {guestUserState}
         />}
         {createCommunityViewState && <CreateCommunity
         setCreateCommunity={setCreateCommunity}
@@ -266,6 +327,10 @@ if (logOutState){
         setPosts = {setPosts}
         user={user}
         setUserProfileState = {setUserProfileState}
+        joinedCommunityState = {joinedCommunityState}
+        setJoinedCommunityState = {setJoinedCommunityState}
+        setCommunities = {setCommunities}
+        guestUserState = {guestUserState}
         />}
         {searchBarState && <DisplaySearchView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -380,6 +445,7 @@ if (logOutState){
         setEditCommentState = {setEditCommentState}
         comments = {comments}
         setComments = {setComments}
+        BuildThreadedList = {BuildThreadedList}
        />}
       </div>
 

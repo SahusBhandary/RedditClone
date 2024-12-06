@@ -5,13 +5,21 @@ import axios from 'axios';
 
 export default function CreatePost(props) {
     const {setHomePageState, setCreatePostState, otherInputState, setOtherInputState, setCreatePostButtonState,
-        posts, comments, linkFlairs, communities, setPosts, setLinkFlairs, setCommunities, user
+        posts, comments, linkFlairs, communities, setPosts, setLinkFlairs, setCommunities, user, joinedCommunities, otherCommunities, guestUserState
     } = props
 
+    let sortedArray = []
+    if(guestUserState == false){
+        
+        joinedCommunities(communities).map((community) => sortedArray.push(community))
+        otherCommunities(communities).map((community) => sortedArray.push(community))
+    }
+    else{
+        sortedArray = communities
+    }
     /* Returns a list of all community names */
-    const GetCommunityName = () => {
+    const GetCommunityName = (communityArray) => {
         const solutionArray = [];
-        const communityArray = communities;
         for (let i = 0; i < communityArray.length; i++) {
             solutionArray.push(communityArray[i].name);
         }
@@ -60,7 +68,7 @@ export default function CreatePost(props) {
     }
 
 
-    const communityNames = GetCommunityName();
+    const communityNames = GetCommunityName(sortedArray);
     const linkFlairNames = GetLinkFlairName();
 
     const postTitleRef = useRef(null);

@@ -17,8 +17,12 @@ function newestPost(postArray) {
 export default function DisplayHomepage(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, posts,
-        comments, linkFlairs, communities, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState} = props;
+        comments, linkFlairs, communities, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState,
+        subscribedPosts, otherPosts, guestUserState
+    
+    } = props;
 
+    // Helper Functions
     const sortByActive = (postArray) => {
         const allComments = [];
         for (let i = 0; i < postArray.length; i++){
@@ -29,7 +33,6 @@ export default function DisplayHomepage(props){
         return sortByActiveComment(allComments)
     }
 
-    //Helper function for sort by active
     function findPostsFromCommentID(searchCommentID) {
         const postArray = posts;
         const res = [];
@@ -60,30 +63,59 @@ export default function DisplayHomepage(props){
         return Array.from(postSet);
         
     }
-    let newestSortedArray = newestPost(posts);
-    let oldestSortedArray = oldestPost(posts);
-    let activeSortedArray = sortByActiveComments(posts);
+
+    // Subscribed posts and Other posts
+    let userSubscribedPosts = [];
+    let userOtherPosts = [];
+    if (guestUserState == false){
+        userSubscribedPosts = subscribedPosts();
+        userOtherPosts = otherPosts();
+    }
+    else{
+        userOtherPosts = posts;
+    }
+
+    
+
+    let subscibedNewestSortedArray = newestPost(userSubscribedPosts);
+    let subscibedOldestSortedArray = oldestPost(userSubscribedPosts);
+    let subscribedActiveSortedArray = sortByActiveComments(userSubscribedPosts);
+    console.log(subscibedNewestSortedArray);
+    console.log(subscibedOldestSortedArray);
+    console.log(subscribedActiveSortedArray);
+    
+    
+    
+    let otherNewestSortedArray = newestPost(userOtherPosts);
+    let otherOldestSortedArray = oldestPost(userOtherPosts);
+    let otherActiveSortedArray = sortByActiveComments(userOtherPosts)
+    console.log("Other Newest: ", otherNewestSortedArray);
+    console.log("Other Oldest: ",otherOldestSortedArray);
+    console.log("Other Active: ",otherActiveSortedArray);
+    
+    
+    
 
     const [oldestPostState, handleOldestOnClick] = useState(false);
     const handleOldestButtonView = () => {
         handleOldestOnClick(true);
         handleNewestOnClick(false);
         handleActiveOnClick(false);
-        setPostArray(newestSortedArray);
+        setPostArray(subscibedOldestSortedArray);
     }
     const [newestPostState, handleNewestOnClick] = useState(true);
     const handleNewestButtonView = () => {
         handleNewestOnClick(true);
         handleOldestOnClick(false);
         handleActiveOnClick(false);
-        setPostArray(oldestSortedArray);
+        setPostArray(subscibedNewestSortedArray);
     }
     const [activePostState, handleActiveOnClick] = useState(false);
     const handleActiveButtonView = () => {
         handleOldestOnClick(false);
         handleNewestOnClick(false);
         handleActiveOnClick(true);
-        setPostArray(activeSortedArray);
+        setPostArray(subscribedActiveSortedArray);
     }
     
     return(
@@ -100,69 +132,140 @@ export default function DisplayHomepage(props){
                 <div style = {{margin: "5px 0px 5px 5px"}}>{posts.length + " Post(s)"}</div>
             </div>
             <div>
-                {newestPostState && <DisplayPosts 
-                    handleSearchBarOnEnter = {handleSearchBarOnEnter}
-                    setCreatePostState = {setCreatePostState}
-                    setCreateCommunity = {setCreateCommunity}
-                    setHomePageState={setHomePageState}
-                    setCommunityViewState = {setCommunityViewState}
-                    setPostPageView = {setPostPageView}
-                    postArray = {newestSortedArray}
-                    setPostArray = {setPostArray}
-                    setAddCommentViewState = {setAddCommentViewState}
-                    posts = {posts}
-                    comments = {comments}
-                    communities = {communities}
-                    linkFlairs = {linkFlairs}
-                    BuildThreadedList = {BuildThreadedList}
-                    threadedList = {threadedList}
-                    setThreadedList = {setThreadedList}
-                    setPosts = {setPosts}
-                    user={user}
-                    setUserProfileState = {setUserProfileState}
-                />}
-                {oldestPostState && <DisplayPosts 
-                    handleSearchBarOnEnter = {handleSearchBarOnEnter}
-                    setCreatePostState = {setCreatePostState}
-                    setCreateCommunity = {setCreateCommunity}
-                    setHomePageState={setHomePageState}
-                    setCommunityViewState = {setCommunityViewState}
-                    setPostPageView = {setPostPageView}
-                    postArray = {oldestSortedArray}
-                    setPostArray = {setPostArray}
-                    setAddCommentViewState = {setAddCommentViewState}
-                    posts = {posts}
-                    comments = {comments}
-                    communities = {communities}
-                    linkFlairs = {linkFlairs}
-                    BuildThreadedList = {BuildThreadedList}
-                    threadedList = {threadedList}
-                    setThreadedList = {setThreadedList}
-                    setPosts = {setPosts}
-                    user={user}
-                    setUserProfileState = {setUserProfileState}
-                />}
-                {activePostState && <DisplayPosts 
-                    handleSearchBarOnEnter = {handleSearchBarOnEnter}
-                    setCreatePostState = {setCreatePostState}
-                    setCreateCommunity = {setCreateCommunity}
-                    setHomePageState={setHomePageState}
-                    setCommunityViewState = {setCommunityViewState}
-                    setPostPageView = {setPostPageView}
-                    postArray = {activeSortedArray}
-                    setPostArray = {setPostArray}
-                    setAddCommentViewState = {setAddCommentViewState}
-                    posts = {posts}
-                    comments = {comments}
-                    communities = {communities}
-                    linkFlairs = {linkFlairs}
-                    BuildThreadedList = {BuildThreadedList}
-                    threadedList = {threadedList}
-                    setThreadedList = {setThreadedList}
-                    setPosts = {setPosts}
-                    user={user}
-                    setUserProfileState = {setUserProfileState}
-                />}
+                
+                <div style={{borderBottom: "1px solid black"}}>
+                    {guestUserState == false ? <div>Subscribed Posts</div> : ""}
+                    {guestUserState == false ? newestPostState && <DisplayPosts 
+                        handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                        setCreatePostState = {setCreatePostState}
+                        setCreateCommunity = {setCreateCommunity}
+                        setHomePageState={setHomePageState}
+                        setCommunityViewState = {setCommunityViewState}
+                        setPostPageView = {setPostPageView}
+                        postArray = {subscibedNewestSortedArray}
+                        setPostArray = {setPostArray}
+                        setAddCommentViewState = {setAddCommentViewState}
+                        posts = {posts}
+                        comments = {comments}
+                        communities = {communities}
+                        linkFlairs = {linkFlairs}
+                        BuildThreadedList = {BuildThreadedList}
+                        threadedList = {threadedList}
+                        setThreadedList = {setThreadedList}
+                        setPosts = {setPosts}
+                        user={user}
+                        setUserProfileState = {setUserProfileState}
+                    /> : ""}
+                    {guestUserState == false ? oldestPostState && <DisplayPosts 
+                        handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                        setCreatePostState = {setCreatePostState}
+                        setCreateCommunity = {setCreateCommunity}
+                        setHomePageState={setHomePageState}
+                        setCommunityViewState = {setCommunityViewState}
+                        setPostPageView = {setPostPageView}
+                        postArray = {subscibedOldestSortedArray}
+                        setPostArray = {setPostArray}
+                        setAddCommentViewState = {setAddCommentViewState}
+                        posts = {posts}
+                        comments = {comments}
+                        communities = {communities}
+                        linkFlairs = {linkFlairs}
+                        BuildThreadedList = {BuildThreadedList}
+                        threadedList = {threadedList}
+                        setThreadedList = {setThreadedList}
+                        setPosts = {setPosts}
+                        user={user}
+                        setUserProfileState = {setUserProfileState}
+                    /> : ""}
+                    {guestUserState == false ? activePostState && <DisplayPosts 
+                        handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                        setCreatePostState = {setCreatePostState}
+                        setCreateCommunity = {setCreateCommunity}
+                        setHomePageState={setHomePageState}
+                        setCommunityViewState = {setCommunityViewState}
+                        setPostPageView = {setPostPageView}
+                        postArray = {subscribedActiveSortedArray}
+                        setPostArray = {setPostArray}
+                        setAddCommentViewState = {setAddCommentViewState}
+                        posts = {posts}
+                        comments = {comments}
+                        communities = {communities}
+                        linkFlairs = {linkFlairs}
+                        BuildThreadedList = {BuildThreadedList}
+                        threadedList = {threadedList}
+                        setThreadedList = {setThreadedList}
+                        setPosts = {setPosts}
+                        user={user}
+                        setUserProfileState = {setUserProfileState}
+                    /> : ""}
+                </div>
+                <div>
+                    {guestUserState == false ? <div>Other Posts</div> : ""}
+                    {newestPostState && <DisplayPosts 
+                        handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                        setCreatePostState = {setCreatePostState}
+                        setCreateCommunity = {setCreateCommunity}
+                        setHomePageState={setHomePageState}
+                        setCommunityViewState = {setCommunityViewState}
+                        setPostPageView = {setPostPageView}
+                        postArray = {otherNewestSortedArray}
+                        setPostArray = {setPostArray}
+                        setAddCommentViewState = {setAddCommentViewState}
+                        posts = {posts}
+                        comments = {comments}
+                        communities = {communities}
+                        linkFlairs = {linkFlairs}
+                        BuildThreadedList = {BuildThreadedList}
+                        threadedList = {threadedList}
+                        setThreadedList = {setThreadedList}
+                        setPosts = {setPosts}
+                        user={user}
+                        setUserProfileState = {setUserProfileState}
+                    />}
+                    {oldestPostState && <DisplayPosts 
+                        handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                        setCreatePostState = {setCreatePostState}
+                        setCreateCommunity = {setCreateCommunity}
+                        setHomePageState={setHomePageState}
+                        setCommunityViewState = {setCommunityViewState}
+                        setPostPageView = {setPostPageView}
+                        postArray = {otherOldestSortedArray}
+                        setPostArray = {setPostArray}
+                        setAddCommentViewState = {setAddCommentViewState}
+                        posts = {posts}
+                        comments = {comments}
+                        communities = {communities}
+                        linkFlairs = {linkFlairs}
+                        BuildThreadedList = {BuildThreadedList}
+                        threadedList = {threadedList}
+                        setThreadedList = {setThreadedList}
+                        setPosts = {setPosts}
+                        user={user}
+                        setUserProfileState = {setUserProfileState}
+                    />}
+                    {activePostState && <DisplayPosts 
+                        handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                        setCreatePostState = {setCreatePostState}
+                        setCreateCommunity = {setCreateCommunity}
+                        setHomePageState={setHomePageState}
+                        setCommunityViewState = {setCommunityViewState}
+                        setPostPageView = {setPostPageView}
+                        postArray = {otherActiveSortedArray}
+                        setPostArray = {setPostArray}
+                        setAddCommentViewState = {setAddCommentViewState}
+                        posts = {posts}
+                        comments = {comments}
+                        communities = {communities}
+                        linkFlairs = {linkFlairs}
+                        BuildThreadedList = {BuildThreadedList}
+                        threadedList = {threadedList}
+                        setThreadedList = {setThreadedList}
+                        setPosts = {setPosts}
+                        user={user}
+                        setUserProfileState = {setUserProfileState}
+                    />}
+                </div>
+                
             </div>
         </div>
     )

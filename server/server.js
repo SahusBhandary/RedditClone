@@ -204,7 +204,7 @@ app.post('/phreddit/linkflair', async (req, res) => {
 })
 
 app.post('/phreddit/community', async (req, res) => {
-    const {name, description,createdBy} = req.body;
+    const {name, description,createdBy, members} = req.body;
     
     try {
         const newCommunity = new Community({
@@ -212,7 +212,7 @@ app.post('/phreddit/community', async (req, res) => {
             description: description, 
             postIDs: [], 
             startDate: new Date(),
-            members: [], 
+            members: members, 
             memberCount: 0,
             createdBy: createdBy,
         });
@@ -437,6 +437,40 @@ app.put('/phreddit/community/:id/updateCommunity', async(req, res) => {
     }
 });
 
+app.put('/phreddit/community/:id/removeMember', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+
+    try{
+        const updatedCommunity = await Community.findByIdAndUpdate(
+            id,
+            { $pull: { members: displayName}},
+            {new:true}
+        );
+        res.status(200).json(updatedCommunity)
+    }
+    catch(error){
+        res.status(500).json({ message: "Error Updating Community", error})
+    }
+})
+
+app.put('/phreddit/community/:id/addMember', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+
+    try{
+        const updatedCommunity = await Community.findByIdAndUpdate(
+            id,
+            { $push: { members: displayName}},
+            {new:true}
+        );
+        res.status(200).json(updatedCommunity)
+    }
+    catch(error){
+        res.status(500).json({ message: "Error Updating Community", error})
+    }
+})
+
 app.put('/phreddit/comment/:id/updateComment', async(req, res) => {
     const { id } = req.params;
     const { content } = req.body;
@@ -453,6 +487,52 @@ app.put('/phreddit/comment/:id/updateComment', async(req, res) => {
         res.status(500).json({ message: "Error Updating Comments", error});
     }
 });
+
+app.put('/phreddit/comment/:id/removeCommentID', async(req, res) => {
+    const { id } = req.params;
+    const { commentID } = req.body;
+    console.log("id: ", id);
+    console.log("comment id: ", commentID);
+    
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $pull: {commentIDs: commentID}},
+            { new: true }
+        )
+        if (!updatedComment){
+            return res.status(404).json({ message: "Could not update comment" });
+        }
+        res.status(200).json({ message: "Comment removed successfully", comment: updatedComment});
+    }
+    catch (error){
+        console.error("Error removing comment:", error);
+        res.status(500).json({ message: "Error removing comment", error });
+    }
+})
+
+app.put('/phreddit/post/:id/removeCommentFromPost', async (req, res) => {
+    const { id } = req.params; // ID of the post
+    const { commentId } = req.body; // ID of the comment to remove
+
+    try {
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $pull: { commentIDs: commentId } }, // Remove the specific commentId from the comments array
+            { new: true } // Return the updated document
+        );
+
+        if (!updatedPost) {
+            return res.status(404).json({ message: "Post not found" });
+        }
+
+        res.status(200).json({ message: "Comment removed successfully", post: updatedPost });
+    } catch (error) {
+        console.error("Error removing comment:", error);
+        res.status(500).json({ message: "Error removing comment", error });
+    }
+});
+
 
 app.post('/phreddit/register', async (req, res) => {
     const {firstName, lastName, email, displayName, password} = req.body;
@@ -473,17 +553,22 @@ app.post('/phreddit/register', async (req, res) => {
     }
 });
 
-app.delete('/phreddit/comment/:id', async(req, res) => {
+app.delete('/phreddit/comment/:id', async (req, res) => {
     const { id } = req.params;
 
-    try{
+    try {
         const deletedComment = await Comment.findByIdAndDelete(id);
-        res.send(200).json({message:"Comment Successfully deleted"})
+
+        if (!deletedComment) {
+            return res.status(404).json({ message: "Comment not found" });
+        }
+
+        res.status(200).json({ message: "Comment successfully deleted" });
+    } catch (error) {
+        console.error("Error deleting comment:", error);
+        res.status(500).json({ message: "Error deleting comment", error });
     }
-    catch(error){
-        res.send(500).json({message: "Error deleting comment"})
-    }
-})
+});
 
 app.delete('/phreddit/post/:id', async(req, res) => {
     const { id } = req.params;
@@ -493,7 +578,7 @@ app.delete('/phreddit/post/:id', async(req, res) => {
         res.send(200).json({message:"Post Successfully deleted"})
     }
     catch(error){
-        res.send(500).json({message: "Error deleting post"})
+        res.status(500).json({message: "Error deleting post"})
     }
 })
 

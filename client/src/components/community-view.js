@@ -1,6 +1,7 @@
 import {DisplayPosts} from './display-post.js';
 import React from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 
 function oldestPost(postArray) {
   return [...postArray].sort((a, b) => new Date(a.postedDate) - new Date(b.postedDate));
@@ -16,10 +17,25 @@ function newestPost(postArray) {
 export default function DisplayCommunityView(props) {
   const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, setPostArray, communityName, setAddCommentViewState, displayCommunityName,
-        BuildThreadedList, comments, posts, linkFlairs, communities, setPosts, user, setUserProfileState
+        BuildThreadedList, comments, posts, linkFlairs, communities, setPosts, user, setUserProfileState,
+        joinedCommunityState, setJoinedCommunityState, setCommunities, guestUserState
     } = props;
     const communityArray = communities; 
     const community = communityArray.find((comm) => comm.name === communityName);
+    
+    useEffect(() => {
+        // Update `joinedCommunityState` only when `community` or `user` changes
+        console.log(community.members);
+        if (guestUserState == false){
+            if (community && community.members.includes(user.displayName)) {
+                setJoinedCommunityState(true);
+            } else {
+                setJoinedCommunityState(false);
+            }
+        }
+        
+    }, [community, user, setJoinedCommunityState]);
+
     const postArray = []
     function GetPostFromPostID(postID) {
         const postArray = posts;
@@ -103,8 +119,6 @@ export default function DisplayCommunityView(props) {
         
     }
     
-
-    
     let newestSortedArray = newestPost(postArray);
     let oldestSortedArray = oldestPost(postArray);
     let activeSortedArray = sortByActiveComments(postArray);
@@ -131,6 +145,35 @@ export default function DisplayCommunityView(props) {
         setPostArray(activeSortedArray);
     }
 
+    const joinedCommunityStateOnClick = async () => {
+        if (joinedCommunityState) {
+            const response = await axios.put(`http://localhost:8000/phreddit/community/${community._id}/removeMember`,
+                {displayName: user.displayName}
+            );
+            const updatedCommunity = response.data;
+            setCommunities((prevCommunities) => {
+                return prevCommunities.map((community) =>
+                    community._id === updatedCommunity._id ? updatedCommunity : community
+                );
+            });
+
+            setJoinedCommunityState(true);
+
+        } else {
+            const response = await axios.put(`http://localhost:8000/phreddit/community/${community._id}/addMember`,
+                {displayName: user.displayName}
+            );
+            const updatedCommunity = response.data;
+            setCommunities((prevCommunities) => {
+                return prevCommunities.map((community) =>
+                    community._id === updatedCommunity._id ? updatedCommunity : community
+                );
+            });
+            setJoinedCommunityState(false);
+            /* PUT request to join the community */
+        }
+    }
+
     return (
       <div className = "communityViewComponent" style = {{width: "100%"}}>
             <div className = "communityViewHeader" style = {{margin: "10px", borderBottom: "1px solid black"}}>
@@ -142,13 +185,15 @@ export default function DisplayCommunityView(props) {
                             <button onClick={handleActiveButtonView}>Active</button>
                     </div>
                 </div>
-
                 <div style = {{marginTop: "5px"}}> {community.description} </div>
                 <div style = {{display: "flex", justifyContent: "space-between"}}>
+                    <div> {community.createdBy} </div>
                     <div> Created {GetTimestamp(new Date(community.startDate))} </div>
-                    <div style = {{display: "inline-block"}}> Posts: {community.postIDs.length} Members: {community.members.length} </div>
                 </div>
-
+                <div style = {{display: "flex", justifyContent: "space-between"}}>
+                    <div style = {{display: "inline-block"}}> Posts: {community.postIDs.length} Members: {community.members.length} </div>
+                    {guestUserState == false ? <button onClick = {joinedCommunityStateOnClick}> {joinedCommunityState ? "Leave" : "Join"} </button> : ""}
+                </div>
             </div>
             <div>
                 {newestPostState && <DisplayPosts 

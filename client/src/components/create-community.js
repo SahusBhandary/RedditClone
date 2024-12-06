@@ -43,7 +43,8 @@ export default function CreateCommunity(props) {
                 const response = await axios.post("http://localhost:8000/phreddit/community", {
                     name: communityNameInput.current.value,
                     description: descriptionInput.current.value,
-                    createdBy: user.displayName
+                    createdBy: user.displayName,
+                    members: [user.displayName]
                 });
                 const createdCommunity = response.data;
                 setCommunities((prevCommunities) => [...prevCommunities, createdCommunity]);
