@@ -7,5 +7,7 @@ const CommentSchema = new mongoose.Schema({
     commentIDs: [{type: Schema.Types.ObjectID, ref: 'Comment'}],
     commentedBy: {type: String, required: true},
     commentedDate: {type: Date, required: true, default: new Date()},
+    upvoteCount: {type: Number, required: true, default: 0}, 
+    downvoteCount: {type: Number, required: true, default: 0},
 });
 module.exports = mongoose.model('Comment', CommentSchema);

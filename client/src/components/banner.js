@@ -119,6 +119,9 @@ export default function DisplayBanner(props) {
         if(homePageState == false){
             setHomePageState(true);
         }
+        if (guestUserState == true){
+            setLogOutState(true);
+        }
         handleSearchBarOnEnter(false);
         setCreatePostState(false);
         setCreateCommunity(false);

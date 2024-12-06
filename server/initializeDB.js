@@ -35,6 +35,8 @@ function createComment(commentObj) {
         commentedBy: commentObj.commentedBy,
         commentedDate: commentObj.commentedDate,
         commentIDs: commentObj.commentIDs,
+        upvoteCount: commentObj.upvoteCount,
+        downvoteCount: commentObj.downvoteCount,
     });
     return newCommentDoc.save();
 }
@@ -96,6 +98,8 @@ async function initializeDB() {
         commentIDs: [],
         commentedBy: 'bigfeet',
         commentedDate: new Date('September 10, 2024 09:43:00'),
+        upvoteCount: 0,
+        downvoteCount: 0,
     };
     let commentRef7 = await createComment(comment7);
     
@@ -105,6 +109,8 @@ async function initializeDB() {
         commentIDs: [commentRef7],
         commentedBy: 'outtheretruth47',
         commentedDate: new Date('September 10, 2024 07:18:00'),
+        upvoteCount: 0,
+        downvoteCount: 0,
     };
     let commentRef6 = await createComment(comment6);
     
@@ -114,6 +120,8 @@ async function initializeDB() {
         commentIDs: [],
         commentedBy: 'bigfeet',
         commentedDate: new Date('September 09, 2024 017:03:00'),
+        upvoteCount: 0,
+        downvoteCount: 0,
     }
     let commentRef5 = await createComment(comment5);
     
@@ -123,6 +131,8 @@ async function initializeDB() {
         commentIDs: [commentRef6],
         commentedBy: "astyanax",
         commentedDate: new Date('September 10, 2024 6:41:00'),
+        upvoteCount: 0,
+        downvoteCount: 0,
     };
     let commentRef4 = await createComment(comment4);
     
@@ -132,6 +142,8 @@ async function initializeDB() {
         commentIDs: [],
         commentedBy: 'rollo',
         commentedDate: new Date('August 23, 2024 09:31:00'),
+        upvoteCount: 0,
+        downvoteCount: 0,
     };
     let commentRef3 = await createComment(comment3);
     
@@ -141,6 +153,8 @@ async function initializeDB() {
         commentIDs: [],
         commentedBy: 'astyanax',
         commentedDate: new Date('August 23, 2024 10:57:00'),
+        upvoteCount: 0,
+        downvoteCount: 0,
     };
     let commentRef2 = await createComment(comment2);
     
@@ -150,6 +164,8 @@ async function initializeDB() {
         commentIDs: [commentRef3],
         commentedBy: 'shemp',
         commentedDate: new Date('August 23, 2024 08:22:00'),
+        upvoteCount: 0,
+        downvoteCount: 0,
     };
     let commentRef1 = await createComment(comment1);
     

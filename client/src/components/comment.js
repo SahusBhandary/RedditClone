@@ -1,7 +1,8 @@
 import React from "react";
+import axios from "axios";
 
 export default function DisplayComment(props){
-    const {comment, margin, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, guestUserState} = props;
+    const {comment, margin, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, guestUserState, setComments, user} = props;
     const handleReplyOnClick = () => {
       if(guestUserState == false){
         setReplyViewState(true);
@@ -9,12 +10,49 @@ export default function DisplayComment(props){
         setTempPost(post);
         setClickedCommentState(comment);
       }
-        
-
     }
-    function GetTimestamp(date) {
 
-        
+    const upvoteOnClick = async() => {
+      const triggerUpvoteCount = async(commentID) => {
+        const response = await axios.put(`http://localhost:8000/phreddit/comment/${commentID}/upvoteCount`, {});
+        const updatedComment = response.data;
+        setComments((prevComments) => 
+          prevComments.map((prevComment) => 
+            prevComment._id === updatedComment._id ? updatedComment : prevComment
+          )
+        )
+        return updatedComment.upvoteCount;
+      }
+
+      if (user.reputation >= 50) {
+        triggerUpvoteCount(comment._id);
+        const response = await axios.put(`http://localhost:8000/phreddit/user/${comment.commentedBy}/increaseReputation`);
+      } else {
+        alert("reputation is too low");
+      }
+    }
+
+    const downvoteOnClick = async() => {
+      const triggerDownvoteCount = async(commentID) => {
+        const response = await axios.put(`http://localhost:8000/phreddit/comment/${commentID}/downvoteCount`, {});
+        const updatedComment = response.data;
+        setComments((prevComments) => 
+          prevComments.map((prevComment) => 
+            prevComment._id === updatedComment._id ? updatedComment : prevComment
+          )
+        )
+        return updatedComment.downvoteCount;
+      }
+
+      if (user.reputation >= 50) {
+        triggerDownvoteCount(comment._id);
+        const response = await axios.put(`http://localhost:8000/phreddit/user/${comment.commentedBy}/decreaseReputation`);
+      } else {
+        alert("reputation is too low");
+      }
+    } 
+
+    function GetTimestamp(date) {
         let timeDifference = new Date().getTime() - date.getTime();
         let timeStamp = 0; 
         let unitOfTime = "";
@@ -53,7 +91,9 @@ export default function DisplayComment(props){
                 {comment.content}
             </div>
             <div>
-                <button style = {{borderRadius: "15px", border: "none", backgroundColor: guestUserState ? "darkgray" : ""}} onClick={handleReplyOnClick}>Reply</button>
+                <button style = {{borderRadius: "15px", border: "none", backgroundColor: guestUserState ? "darkgray" : "", marginRight: "2px"}} onClick={handleReplyOnClick}>Reply</button>
+                <button style = {{borderRadius: "15px", border: "none", backgroundColor: guestUserState ? "darkgray" : "", marginRight: "2px"}} onClick = {upvoteOnClick}> Upvote: {comment.upvoteCount - comment.downvoteCount} </button>
+                <button style = {{borderRadius: "15px", border: "none", backgroundColor: guestUserState ? "darkgray" : "", marginRight: "2px"}} onClick = {downvoteOnClick}> Downvote </button>
             </div>
         </div>
     )

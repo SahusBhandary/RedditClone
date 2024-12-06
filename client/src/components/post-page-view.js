@@ -2,7 +2,9 @@ import React from "react";
 import DisplayComment from "./comment";
 
 export function DisplayComments (props){
-    let {commentID, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, comments, BuildThreadedList, user, guestUserState} = props
+    let {commentID, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, comments,
+        BuildThreadedList, user, guestUserState, setPosts, updatedPost, setComments} = props
+
     const commentArray = []
     
     
@@ -47,6 +49,10 @@ export function DisplayComments (props){
                                 setTempPost={setTempPost}
                                 setClickedCommentState={setClickedCommentState}
                                 guestUserState = {guestUserState}
+                                setPosts = {setPosts}
+                                updatedPost = {updatedPost}
+                                setComments = {setComments}
+                                user = {user}
                             />
                         )
                     );
@@ -59,8 +65,8 @@ export default function DisplayPostPageView (props){
 
 /* A function that takes in an arbitrary array and displays posts in a div */
     const {setReplyViewState, setPostPageView, setAddCommentViewState, post, setTempPost, setClickedCommentState,
-        communities, posts, linkFlairs, comments, BuildThreadedList, user, guestUserState
-    } = props;
+        communities, posts, linkFlairs, comments, BuildThreadedList, user, guestUserState, setPosts, updatedPost,
+        setComments, createdComment} = props;
 
     function sortByActiveComment(commentArray){
         return (commentArray.sort((a, b) => a.commentedDate - b.commentedDate).reverse());
@@ -148,7 +154,21 @@ export default function DisplayPostPageView (props){
             <div style = {{borderBottom: "1px solid black"}}> </div>
             <div>
                 {post.commentIDs.map((commentID, index) => {
-                    return <DisplayComments user={user} setClickedCommentState={setClickedCommentState} setTempPost={setTempPost} post={post} setPostPageView={setPostPageView} setReplyViewState={setReplyViewState} commentID={commentID} key={index} comments={comments} BuildThreadedList={BuildThreadedList} guestUserState={guestUserState}/>
+                    return <DisplayComments
+                        user={user}
+                        setClickedCommentState={setClickedCommentState}
+                        setTempPost={setTempPost} post={post}
+                        setPostPageView={setPostPageView}
+                        setReplyViewState={setReplyViewState}
+                        commentID={commentID}
+                        key={index}
+                        comments={comments}
+                        BuildThreadedList={BuildThreadedList}
+                        guestUserState={guestUserState}
+                        setPosts = {setPosts}
+                        updatedPost = {updatedPost}
+                        setComments = {setComments}
+                    />
                 })}
             </div>
         </div>

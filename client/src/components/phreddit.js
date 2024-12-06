@@ -306,6 +306,7 @@ if (logOutState){
         user={user}
         setUserProfileState = {setUserProfileState}
         guestUserState = {guestUserState}
+        setComments = {setComments}
         />}
         {communityViewState && <DisplayCommunityView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}
