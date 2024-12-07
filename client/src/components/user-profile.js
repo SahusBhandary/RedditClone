@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DisplayPosts } from './display-post';
 import { DisplayComments } from './post-page-view';
 import Post from './post';
@@ -212,17 +212,111 @@ export function DisplayCommunityList(props) {
     );
 }
 
+export function DisplayUserList(props){
+    const {users, setUser, tempUser, setTempUser, getCommunitiesFromUser, onDeleteCommunity, onDeletePost,
+        getPostsFromUser
+    } = props;
+    console.log("users: ", users);
+
+    const userOnClick = (user) => {
+        setTempUser(user)
+    }
+
+    
+
+    const onDeleteUserClick = (user) => {
+        let userCommunities = getCommunitiesFromUser(user.displayName);
+        for (let i = 0; i < userCommunities.length; i++){
+            onDeleteCommunity(userCommunities[i])
+        }
+        let userPosts = getPostsFromUser(user.displayName);
+        console.log("User Posts: ", userPosts);
+        
+        for (let i = 0; i < userPosts.length; i++){
+            onDeletePost(userPosts[i])
+        }
+        
+    }
+    
+    return (
+        <div>
+            {users.map((user, index) => (
+                <div style={{ display: "flex" }} key={index}>
+                    <div
+                        style={{ cursor: "pointer" }}
+                        onClick={() => userOnClick(user)}
+                    >
+                        {user.displayName + " " + user.email + " " + user.reputation}
+                    </div>
+                    {!user.isAdmin && (
+                        <button onClick={() => onDeleteUserClick(user)}>Delete User</button>
+                    )}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+
 export default function DisplayUserProfile(props){  
     const {user, handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, setPostArray, setAddCommentViewState, posts, communities, 
         comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, setUserProfileState, 
         setCreateCommunityButtonState, setHomeButtonState, setEditPostState,
-        setTempPost, setEditCommunityState, setTempCommunity, setTempComment, setEditCommentState, postArray
+        setTempPost, setEditCommunityState, setTempCommunity, setTempComment, setEditCommentState, postArray, users,
+        setUser, tempUser, setTempUser, setCommunities, deleteCommentsWithPost, GetPostFromPostID, onDeletePost
     } = props;
     const memberSince = new Date(user.createdAt).toString();
     const [communityOnClickState, setCommunityOnClickState] = useState(false);
     const [postOnClickState, setPostOnClickState] = useState(false);
     const [commentOnClickState, setCommentOnClickState] = useState(false);
+    const [userButtonOnClickState, setUserButtonOnClickState] = useState(false);
+
+    useEffect(() => {
+        setTempUser(user);
+    }, [])
+
+    
+
+    const onDeleteCommunity = async (community) => {
+        const postIDsToDelete = [...community.postIDs];
+    
+        try {
+            // Delete all posts and their associated comments
+            for (let i = 0; i < postIDsToDelete.length; i++) {        
+                await axios.delete(`http://localhost:8000/phreddit/post/${postIDsToDelete[i]}`);
+                deleteCommentsWithPost(GetPostFromPostID(postIDsToDelete[i]));
+            }
+    
+            // Update posts state once after deleting
+            setPosts((prevPosts) => {
+                console.log("Previous posts:", prevPosts);
+                console.log("Post IDs to delete:", postIDsToDelete);
+            
+                const filteredPosts = prevPosts.filter((post) => !postIDsToDelete.includes(String(post._id)));
+                console.log("Filtered posts (remaining):", filteredPosts);
+            
+                return filteredPosts;
+            });
+            
+    
+            // Delete the community
+            await axios.delete(`http://localhost:8000/phreddit/community/${community._id}`);
+    
+            // Update communities state
+            setCommunities((prevCommunities) =>
+                prevCommunities.filter((c) => c._id !== community._id)
+            );
+    
+            // Update the UI states
+            setUserProfileState(true);
+            setEditCommunityState(false);
+        } catch (error) {
+            console.error("Error deleting community or its posts:", error);
+        }
+    };
+    
+    
 
     const handleCommunityNameOnClick = (communityName) => {
         setCreateCommunityButtonState(false);
@@ -283,10 +377,10 @@ export default function DisplayUserProfile(props){
     let userPostArray = posts;
     let userCommentArray = comments;
     
-    if (user.isAdmin == false){
-        communityArray = getCommunitiesFromUser(user.displayName);
-        userPostArray = getPostsFromUser(user.displayName);
-        userCommentArray = getCommentsFromUser(user.displayName);
+    if (tempUser.isAdmin == false){
+        communityArray = getCommunitiesFromUser(tempUser.displayName);
+        userPostArray = getPostsFromUser(tempUser.displayName);
+        userCommentArray = getCommentsFromUser(tempUser.displayName);
     }
     
     
@@ -295,35 +389,49 @@ export default function DisplayUserProfile(props){
         setCommunityOnClickState(true);
         setPostOnClickState(false);
         setCommentOnClickState(false);
+        setUserButtonOnClickState(false);
     }
 
     const postOnClick = () => {
         setPostOnClickState(true);
         setCommunityOnClickState(false);
         setCommentOnClickState(false);
+        setUserButtonOnClickState(false);
     }
 
     const commentOnClick = () => {
         setPostOnClickState(false);
         setCommunityOnClickState(false);
         setCommentOnClickState(true);
+        setUserButtonOnClickState(false);
     }
+
+    const userButtonOnClick = () => {
+        console.log("clicked");
+        
+        setUserButtonOnClickState(true);
+        setPostOnClickState(false);
+        setCommunityOnClickState(false);
+        setCommentOnClickState(false);
+    }
+
     
 
     return (
         <div style={{ margin: "10px", display: "block", width: "100%"}}>
             <div style={{ borderBottom: "1px solid grey" }}>
                 <div>
-                    <div style={{fontWeight: "bold", fontSize: "24px"}}>{user.displayName}</div>
-                    <div style={{fontWeight: "bold", fontSize: "14px", color: "grey"}}>u/{user.displayName}</div>
-                    <div>Email: {user.email}</div>
+                    <div style={{fontWeight: "bold", fontSize: "24px"}}>{tempUser.displayName}</div>
+                    <div style={{fontWeight: "bold", fontSize: "14px", color: "grey"}}>u/{tempUser.displayName}</div>
+                    <div>Email: {tempUser.email}</div>
                     <div>Member Since: {memberSince}</div>
-                    <div>Reputation: {user.reputation} </div>
+                    <div>Reputation: {tempUser.reputation} </div>
                 </div>
                 <div>
                     <button className = "userProfileButton" onClick = {communityOnClick}> Communities </button>
                     <button className = "userProfileButton" onClick = {postOnClick}> Posts </button>
                     <button className = "userProfileButton" onClick = {commentOnClick}> Comments </button>
+                    {user.isAdmin ? <button className = "userProfileButton" onClick = {userButtonOnClick}>Users</button> : ""}
                 </div>
             </div>
 
@@ -353,7 +461,7 @@ export default function DisplayUserProfile(props){
                     threadedList = {threadedList}
                     setThreadedList = {setThreadedList}
                     setPosts = {setPosts}
-                    user={user}
+                    user={tempUser}
                     setUserProfileState = {setUserProfileState}
                     setEditPostState = {setEditPostState}
                     setTempPost = {setTempPost}
@@ -366,6 +474,16 @@ export default function DisplayUserProfile(props){
                     setUserProfileState = {setUserProfileState}
                     setTempComment = {setTempComment}
                     findComment = {findComment}
+                />}
+                {userButtonOnClickState && <DisplayUserList 
+                    users = {users}
+                    setUser = {setUser}
+                    setTempUser = {setTempUser}
+                    tempUser = {tempUser}
+                    getCommunitiesFromUser = {getCommunitiesFromUser}
+                    onDeleteCommunity = {onDeleteCommunity}
+                    onDeletePost = {onDeletePost}
+                    getPostsFromUser = {getPostsFromUser}
                 />}
             </div>
         </div>

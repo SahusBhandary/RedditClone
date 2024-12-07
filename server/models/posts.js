@@ -11,6 +11,7 @@ const PostSchema = new mongoose.Schema({
     commentIDs: [{type: Schema.Types.ObjectID, ref: 'Comment'}],
     views: {type: Number, required: true, default: 0},
     upvoteCount: {type: Number, required: true, default: 0},
-    downvoteCount: {type: Number, required: true, default: 0}
+    downvoteCount: {type: Number, required: true, default: 0},
+    votedBy: [{type: String, required: true}]
 });
 module.exports = mongoose.model('Post', PostSchema);

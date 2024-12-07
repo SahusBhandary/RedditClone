@@ -2,7 +2,9 @@ import React, { useRef } from 'react';
 import axios from 'axios';
 
 export default function EditCommunity(props) {
-    const {setUserProfileState, communities, setCommunities, tempCommunity, setEditCommunityState} = props 
+    const {setUserProfileState, communities, setCommunities, tempCommunity, setEditCommunityState, GetPostFromPostID,
+        deleteCommentsWithPost
+    } = props 
     const communityNameInput = useRef(null);
     const descriptionInput = useRef(null);
 
@@ -49,9 +51,11 @@ export default function EditCommunity(props) {
         }
     }
 
+
     const onDeleteCommunityClick = async () => {
         for (let i = 0; i < tempCommunity.postIDs.length; i++){
             const response = await axios.delete(`http://localhost:8000/phreddit/post/${tempCommunity.postIDs[i]}`);
+            deleteCommentsWithPost(GetPostFromPostID(tempCommunity.postIDs[i]))
         }
         const response = await axios.delete(`http://localhost:8000/phreddit/community/${tempCommunity._id}`);
 

@@ -84,6 +84,7 @@ export default function DisplayWelcomePage(props) {
             guestUserState = {guestUserState}
             logOutState = {logOutState}
             setLogOutState = {setLogOutState}
+            setUser = {setUser}
         />
     }
 
@@ -124,6 +125,7 @@ export default function DisplayWelcomePage(props) {
             setCancelRequestState={setCancelRequestState}
             logOutState = {logOutState}
             setLogOutState = {setLogOutState}
+            setUser = {setUser}
         />
     }
 

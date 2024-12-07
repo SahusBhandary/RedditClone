@@ -54,7 +54,7 @@ app.get('/phreddit/community', async (req, res) => {
         res.json(communities);
     }
     catch (error){
-        res.status(500).json({message: "Error Fetching Posts"});
+        res.status(500).json({message: "Error Fetching Communities"});
     }
 });
 
@@ -65,7 +65,7 @@ app.get('/phreddit/comment', async (req, res) => {
         res.json(comments);
     }
     catch (error){
-        res.status(500).json({message: "Error Fetching Posts"});
+        res.status(500).json({message: "Error Fetching Comments"});
     }
 });
 
@@ -76,9 +76,19 @@ app.get('/phreddit/linkflair', async (req, res) => {
         res.json(linkFlairs);
     }
     catch (error){
-        res.status(500).json({message: "Error Fetching Posts"});
+        res.status(500).json({message: "Error Fetching Link Flairs"});
     }
 });
+
+app.get('/phreddit/user', async (req, res) => {
+    try{
+        const users = await User.find();
+        res.json(users)
+    }
+    catch(error){
+        res.status(500).json({message: "Error Fetching Users"})
+    }
+})
 
 app.get('/phreddit/login', async (req, res) => {
     const {email, password} = req.query;
@@ -595,6 +605,106 @@ app.put('/phreddit/community/:id/removePostFromCommunity', async(req, res) => {
         res.status(500).json({message: "Error removing post", error});
     }
 });
+
+app.put('/phreddit/post/:id/addVoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $push: { votedBy: displayName }},
+            { new: true }
+        );
+        if (!updatedPost){
+            return res.status(404).json({ message: "Cannot updated Post"})
+        }
+        res.status(200).json({post: updatedPost})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating post", error})
+    }
+})
+
+app.put('/phreddit/post/:id/addUpvoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $push: { votedBy: displayName }},
+            { new: true }
+        );
+        if (!updatedPost){
+            return res.status(404).json({ message: "Cannot updated Post"})
+        }
+        res.status(200).json({post: updatedPost})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating post", error})
+    }
+})
+
+app.put('/phreddit/post/:id/removeUpvoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $pull: { votedBy: displayName }},
+            { new: true }
+        );
+        if (!updatedPost){
+            return res.status(404).json({ message: "Cannot updated Post"})
+        }
+        res.status(200).json({post: updatedPost})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating post", error})
+    }
+})
+
+app.put('/phreddit/post/:id/addDownvoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $push: { votedBy: displayName }},
+            { new: true }
+        );
+        if (!updatedPost){
+            return res.status(404).json({ message: "Cannot updated Post"})
+        }
+        res.status(200).json({post: updatedPost})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating post", error})
+    }
+})
+
+app.put('/phreddit/post/:id/removeDownvoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedPost = await Post.findByIdAndUpdate(
+            id,
+            { $pull: { votedBy: displayName }},
+            { new: true }
+        );
+        if (!updatedPost){
+            return res.status(404).json({ message: "Cannot updated Post"})
+        }
+        res.status(200).json({post: updatedPost})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating post", error})
+    }
+})
 
 
 app.post('/phreddit/register', async (req, res) => {

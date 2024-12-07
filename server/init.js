@@ -153,6 +153,7 @@ async function initializeDB() {
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,
+        votedBy: []
     };
     let commentRef3 = await createComment(comment3);
 
@@ -163,6 +164,7 @@ async function initializeDB() {
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,
+        votedBy: []
     };
     let commentRef2 = await createComment(comment2);
 
@@ -173,6 +175,7 @@ async function initializeDB() {
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,
+        votedBy: []
     };
     let commentRef1 = await createComment(comment1);
 
@@ -187,6 +190,7 @@ async function initializeDB() {
         views: 14,
         upvoteCount: 0,
         downvoteCount: 0,
+        votedBy: []
     };
     const post2 = { // post 2
         title: "A hearing date for Drake’s petition against UMG & Spotify over Not Like Us is set.",
@@ -194,10 +198,11 @@ async function initializeDB() {
         linkFlairID: linkFlairRef3,
         postedBy: 'Sahus',
         postedDate: new Date('September 9, 2024 14:24:00'),
-        commentIDs: [commentRef2, commentRef3],
+        commentIDs: [commentRef2],
         views: 1023,
         upvoteCount: 0,
         downvoteCount: 0,
+        votedBy: []
     };
     let postRef1 = await createPost(post1);
     let postRef2 = await createPost(post2);

@@ -17,13 +17,14 @@ import EditCommunity from './edit-community-view';
 import EditComment from './edit-comment-view';
 
 export default function Phreddit(props) {
-  const {user, guestUserState, setCancelRequestState, setLogOutState, logOutState} = props; 
+  const {user, guestUserState, setCancelRequestState, setLogOutState, logOutState, setUser} = props; 
   
   //Import Data From Mongo
   const [posts, setPosts] = useState([]);
   const [linkFlairs, setLinkFlairs] = useState([]);
   const [communities, setCommunities] = useState([]);
   const [comments, setComments] = useState([]);
+  const [users, setUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(true); 
 
   
@@ -54,6 +55,7 @@ export default function Phreddit(props) {
   const [editCommunityState, setEditCommunityState] = useState(false);
   const [editCommentState, setEditCommentState] = useState(false);
   const [joinedCommunityState, setJoinedCommunityState] = useState(false);
+  const [tempUser, setTempUser] = useState(false);
   
   useEffect(() => {
     const fetchData = async () => {
@@ -62,17 +64,20 @@ export default function Phreddit(props) {
         const linkFlairResponse = axios.get("http://localhost:8000/phreddit/linkflair");
         const communityResponse = axios.get("http://localhost:8000/phreddit/community");
         const commentResponse = axios.get("http://localhost:8000/phreddit/comment");
+        const userResponse = axios.get("http://localhost:8000/phreddit/user");
   
-        const [postData, linkFlairData, communityData, commentData] = await Promise.all([
+        const [postData, linkFlairData, communityData, commentData, userData] = await Promise.all([
           postResponse,
           linkFlairResponse,
           communityResponse,
           commentResponse,
+          userResponse,
         ]);
         setPosts(postData.data);
         setLinkFlairs(linkFlairData.data);
         setCommunities(communityData.data);
         setComments(commentData.data);
+        setUsers(userData.data);
       }
       catch (error) {
         console.log("Error fetching data: ", error);
@@ -164,6 +169,82 @@ const otherPosts = () => {
     userCommunities[i].postIDs.map((postID) => otherPosts.push(GetPostFromPostID(postID)))
   }
   return otherPosts;
+}
+function GetCommentFromCommentID(commentID){
+  const commentArray = comments;
+  for(let i = 0; i < commentArray.length; i++){
+      if (commentArray[i]._id == commentID){
+          return commentArray[i];
+      }
+  }
+}
+
+const deleteCommentsWithPost = async (tempPost) => {
+  let commentList = [];
+  for (let i = 0; i < tempPost.commentIDs.length; i++){
+      commentList.push(tempPost.commentIDs[i])
+      let threadedComments = BuildThreadedList(GetCommentFromCommentID(tempPost.commentIDs[i]).commentIDs)
+      threadedComments = threadedComments.filter((comment) => comment !== null);
+      threadedComments.map((comment) => commentList.push(comment._id));             
+  }
+  for (let i = 0; i < commentList.length; i++){
+      const response = axios.delete(`http://localhost:8000/phreddit/comment/${commentList[i]}`);
+      setComments((prevComments) => 
+          prevComments.filter((comment) => comment._id != commentList[i])
+      )
+  }
+  const response = axios.delete(`http://localhost:8000/phreddit/post/${tempPost._id}`)
+  setPosts((prevPosts) => 
+      prevPosts.filter((post) => post._id !== tempPost._id)
+  );
+}
+
+function GetCommunityFromPost(post){        
+  let postID = post._id;
+  
+  const communityArray = communities;
+  for (let i = 0; i < communityArray.length; i++){
+      for (let j = 0; j < communityArray[i].postIDs.length; j++){
+          if (communityArray[i].postIDs[j] == (postID)){
+              return communityArray[i];
+          }
+      }
+  }
+  return "";
+}
+
+const onDeletePost = async (tempPost) => {
+  let commentList = [];
+  for (let i = 0; i < tempPost.commentIDs.length; i++){
+      commentList.push(tempPost.commentIDs[i])
+      let threadedComments = BuildThreadedList(GetCommentFromCommentID(tempPost.commentIDs[i]).commentIDs)
+      threadedComments = threadedComments.filter((comment) => comment !== null);
+      threadedComments.map((comment) => commentList.push(comment._id));             
+  }
+  for (let i = 0; i < commentList.length; i++){
+      const response = axios.delete(`http://localhost:8000/phreddit/comment/${commentList[i]}`);
+      setComments((prevComments) => 
+          prevComments.filter((comment) => comment._id != commentList[i])
+      )
+  }
+  const response = axios.delete(`http://localhost:8000/phreddit/post/${tempPost._id}`)
+  setPosts((prevPosts) => 
+      prevPosts.filter((post) => post._id !== tempPost._id)
+  );
+
+
+  let postCommunity = GetCommunityFromPost(tempPost)
+
+  let updatedCommunity = await axios.put(`http://localhost:8000/phreddit/community/${postCommunity._id}/removePostFromCommunity`, {postID: tempPost._id});
+  updatedCommunity = updatedCommunity.data.community;
+  
+  
+  setCommunities((prevCommunities) => {
+      const updatedCommunities = prevCommunities.map((community) =>
+          community._id === updatedCommunity._id ? updatedCommunity : community
+      );
+      return updatedCommunities;
+  });    
 }
 
 
@@ -425,6 +506,14 @@ if (logOutState){
         setTempCommunity = {setTempCommunity}
         setEditCommentState = {setEditCommentState}
         setTempComment = {setTempComment}
+        users = {users}
+        setUser = {setUser}
+        tempUser = {tempUser}
+        setTempUser = {setTempUser}
+        setCommunities = {setCommunities}
+        deleteCommentsWithPost = {deleteCommentsWithPost}
+        GetPostFromPostID = {GetPostFromPostID}
+        onDeletePost = {onDeletePost}
        />}
        {editPostState && <EditPost 
         tempPost = {tempPost}
@@ -452,6 +541,8 @@ if (logOutState){
         setUserProfileState = {setUserProfileState}
         setEditCommunityState = {setEditCommunityState}
         communities = {communities}
+        GetPostFromPostID = {GetPostFromPostID}
+        deleteCommentsWithPost = {deleteCommentsWithPost}
        />}
        {editCommentState && <EditComment 
         tempComment = {tempComment}
