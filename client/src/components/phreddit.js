@@ -89,8 +89,6 @@ export default function Phreddit(props) {
     return <div>Loading...</div>; 
   }
 
-  console.log(comments);
-  console.log(posts);
   
   
 function findComment(commentID){
@@ -142,7 +140,6 @@ const otherCommunities = () => {
 
 function GetPostFromPostID(postID) {
   const postArray = posts;
-  console.log(postArray);
   for (let i = 0; i < postArray.length; i++) {
       if (postArray[i]._id == postID) {
           return postArray[i]

@@ -48,15 +48,12 @@ export default function EditComment(props){
       }
 
     const GetPostFromComment = (comment) => {
-        console.log("comment object: ", comment);
-        console.log("postArray: ", posts);
 
         for (let i = 0; i < posts.length; i++) {
-            for (let j = 0; j < posts[i].commentIDs.length; j++){
+            for (let j = 0; j < posts[i].commentIDs.length; j++){    
                 let commentList = BuildThreadedList(findComment(posts[i].commentIDs[j]).commentIDs).filter((comment) => comment != null);
-                console.log(commentList);
                 commentList = commentList.map((comment) => comment._id)
-                if (commentList.includes(comment._id)){
+                if (commentList.includes(comment._id) || posts[i].commentIDs[j] === comment._id){
                     return posts[i];
                 }
             }   
@@ -72,16 +69,17 @@ export default function EditComment(props){
 
         try{
             if (deletedList[0] == null){
-                console.log("Temp Comment: ", tempComment);
+                console.log("Running");
+                
                 let commentedPost = GetPostFromComment(tempComment);
-                console.log("Commented Post: ", commentedPost)
-                const response = await axios.put(`http://localhost:8000/phreddit/post/${commentedPost._id}/removeCommentFromPost`, {commentID: tempComment._id})
+                
+                const response = await axios.put(`http://localhost:8000/phreddit/post/${commentedPost._id}/removeCommentFromPost`, {commentId: tempComment._id})
+                
                 const updatedPost = response.data.post
                 setPosts((prevPosts) => {
                     const updatedPosts = prevPosts.map((post) =>
                         post._id === updatedPost._id ? updatedPost : post
                     );
-                    console.log("Updated Post in Callback:", updatedPost);
                     return updatedPosts;
                 });  
             }
@@ -95,20 +93,19 @@ export default function EditComment(props){
         deletedList.unshift(tempComment);
         /* array of comment ids that represent the comments that need to be deleted */
         const deleteIds = deletedList.map((comment) => comment._id);
+        console.log("Delete Ids: ",deleteIds);
+        
 
         try {
             if(deletedList[0] != null){
-                await Promise.all(
-                    deleteIds.map((id) => axios.delete(`http://localhost:8000/phreddit/comment/${id}`))
-                );
-    
                 let updatedComments = [...comments];
                 for (let i = deleteIds.length - 1; i >= 0; i--) {
                     for (let j = 0; j < comments.length; j++) {
+                        console.log("Comments: ", comments[j]);
+                        console.log("Delete Ids: ", deleteIds[i]);
+                        
+                        
                         if (comments[j].commentIDs.includes(deleteIds[i])) {
-                            console.log("Comment:", comments[j]);
-                            console.log("Delete:", GetCommentFromCommentID(deleteIds[i]));
-                            
                             await axios.put(
                                 `http://localhost:8000/phreddit/comment/${comments[j]._id}/removeCommentID`,
                                 { commentID: deleteIds[i] }
@@ -121,7 +118,21 @@ export default function EditComment(props){
                         }
                     }
                 }
-                console.log("Updated Comments: ", updatedComments);
+                await Promise.all(
+                    deleteIds.map((id) => axios.delete(`http://localhost:8000/phreddit/comment/${id}`))
+                );
+
+                let commentedPost = GetPostFromComment(tempComment);
+                
+                const response = await axios.put(`http://localhost:8000/phreddit/post/${commentedPost._id}/removeCommentFromPost`, {commentId: tempComment._id})
+                
+                const updatedPost = response.data.post
+                setPosts((prevPosts) => {
+                    const updatedPosts = prevPosts.map((post) =>
+                        post._id === updatedPost._id ? updatedPost : post
+                    );
+                    return updatedPosts;
+                });  
                 
                 setComments(updatedComments);
             }

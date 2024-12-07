@@ -552,6 +552,11 @@ app.put('/phreddit/post/:id/removeCommentFromPost', async (req, res) => {
     const { id } = req.params; // ID of the post
     const { commentId } = req.body; // ID of the comment to remove
 
+    console.log("Post ID: ", id);
+    console.log("Comment ID: ", commentId);
+    
+    
+
     try {
         const updatedPost = await Post.findByIdAndUpdate(
             id,

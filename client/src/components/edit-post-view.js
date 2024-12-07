@@ -107,7 +107,6 @@ export default function EditPost(props) {
             postID: postID,
         });
 
-        console.log("Updated Community Response:", response.data);
 
         const updatedCommunity = response.data;
 
@@ -116,11 +115,9 @@ export default function EditPost(props) {
             const updatedCommunities = prevCommunities.map((community) =>
                 community._id === updatedCommunity._id ? updatedCommunity : community
             );
-            console.log("Updated Communities in Callback:", updatedCommunities);
             return updatedCommunities;
         });        
 
-        console.log(communities);
     }
 
     function GetCommunityFromPost(post){
@@ -157,8 +154,6 @@ export default function EditPost(props) {
         let prevCommunityID = GetCommunityFromPost(tempPost)._id
         let newCommunityID = GetCommunityFromCommunityName(postCommunityRef)._id
 
-        console.log(prevCommunityID);
-        console.log(newCommunityID);
 
         setPosts((prevPosts) =>
             prevPosts.map((post) =>
@@ -229,14 +224,12 @@ export default function EditPost(props) {
 
         let updatedCommunity = await axios.put(`http://localhost:8000/phreddit/community/${postCommunity._id}/removePostFromCommunity`, {postID: tempPost._id});
         updatedCommunity = updatedCommunity.data.community;
-        console.log(updatedCommunity);
         
         
         setCommunities((prevCommunities) => {
             const updatedCommunities = prevCommunities.map((community) =>
                 community._id === updatedCommunity._id ? updatedCommunity : community
             );
-            console.log("Updated Communities in Callback:", updatedCommunities);
             return updatedCommunities;
         });    
     }

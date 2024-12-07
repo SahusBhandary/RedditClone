@@ -51,10 +51,8 @@ export default function EditCommunity(props) {
 
     const onDeleteCommunityClick = async () => {
         for (let i = 0; i < tempCommunity.postIDs.length; i++){
-            console.log("Post ID being sent:", tempCommunity.postIDs[i]);
             const response = await axios.delete(`http://localhost:8000/phreddit/post/${tempCommunity.postIDs[i]}`);
         }
-        console.log("Community ID being sent:", tempCommunity._id);
         const response = await axios.delete(`http://localhost:8000/phreddit/community/${tempCommunity._id}`);
 
         setCommunities((prevCommunities) =>

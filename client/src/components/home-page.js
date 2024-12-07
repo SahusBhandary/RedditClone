@@ -22,12 +22,8 @@ export default function DisplayHomepage(props){
     
     } = props;
 
-    console.log("posts: ", posts);
-    console.log("post array:", postArray);
-
     // Helper Functions
     const sortByActive = (postArray) => {
-        console.log("post array:", postArray);
         const allComments = [];
         for (let i = 0; i < postArray.length; i++){
             let threadedList = BuildThreadedList(postArray[i].commentIDs);
@@ -78,8 +74,6 @@ export default function DisplayHomepage(props){
     else{
         userOtherPosts = posts;
     }
-    console.log("User Subscribed Posts: ",userSubscribedPosts);
-    console.log("User other posts: ", userOtherPosts);
     
     
 

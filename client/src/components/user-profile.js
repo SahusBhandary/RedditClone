@@ -33,6 +33,7 @@ export function DisplayUserPosts(props){
         return updatedPost.upvoteCount;
     }
 
+
     const incrementDownvoteCount = async(postID) => {
         const response = await axios.put(`http://localhost:8000/phreddit/post/${postID}/downvoteCount`, {});
         const updatedPost = response.data;
@@ -75,7 +76,7 @@ export function DisplayUserPosts(props){
 }
 
 export function DisplayCommentList(props){
-    const {comments, setTempComment, setUserProfileState, setEditCommentState, posts, postArray} = props;
+    const {comments, setTempComment, setUserProfileState, setEditCommentState, posts, postArray, findComment} = props;
     
     function GetTimestamp(date) {
         let timeDifference = new Date().getTime() - date.getTime();
@@ -114,61 +115,54 @@ export function DisplayCommentList(props){
         setEditCommentState(true);
     }
 
-    // function findComment(commentID){
-    //     const commentArray = comments;
-    //     for (let i = 0; i < commentArray.length; i++){
-    //       if (commentArray[i]._id == commentID){
-    //         return commentArray[i];
-    //       }
-    //     }
-    //   }
-
-    // function BuildThreadedList(commentList){
-    //     const res = [];
-    //     function dfs(commentList){ 
+    function BuildThreadedList(commentList){
+        const res = [];
+        function dfs(commentList){ 
           
-    //       if (commentList.length == 0){    
-    //         res.push(null);
-    //         return;
-    //       }
-    //       console.log("comment list [i]: ", commentList);
-    //       for (let i = 0; i < commentList.length; i++){
-    //         res.push(findComment(commentList[i]));
+          if (commentList.length == 0){    
+            res.push(null);
+            return;
+          }
+          console.log("comment list [i]: ", commentList);
+          for (let i = 0; i < commentList.length; i++){
+            res.push(findComment(commentList[i]));
             
-    //         dfs(findComment(commentList[i]).commentIDs);
-    //       }
-    //     }
-    //     dfs(commentList);
+            dfs(findComment(commentList[i]).commentIDs);
+          }
+        }
+        dfs(commentList);
         
-    //     return res;
-    // }
+        return res;
+    }
     
-    // const GetPostFromComment = (comment) => {
-    //     console.log("comment object: ", comment);
-    //     console.log("postArray: ", posts);
-
-    //     for (let i = 0; i < posts.length; i++) {
-    //         for (let j = 0; j < posts[i].commentIDs.length; j++){
-    //             console.log(findComment(posts[i].commentIDs[j]));
+    const GetPostFromComment = (comment) => {
+        console.log(comment);
+        console.log(posts);
+        
+        for (let i = 0; i < posts.length; i++) {
+            for (let j = 0; j < posts[i].commentIDs.length; j++){    
+                console.log(findComment(posts[i].commentIDs[j]));
                 
-    //             let commentList = BuildThreadedList(findComment(posts[i].commentIDs[j])).filter((comment) => comment != null);
-    //             commentList = commentList.map((comment) => comment._id)
-    //             if (commentList.includes(comment._id)){
-    //                 return posts[i];
-    //             }
-    //         }   
+                let commentList = BuildThreadedList(findComment(posts[i].commentIDs[j]).commentIDs).filter((comment) => comment != null);
+                console.log(commentList);
+                
+                commentList = commentList.map((comment) => comment._id)
+                if (commentList.includes(comment._id) || posts[i].commentIDs[j] === comment._id){
+                    return posts[i];
+                }
+            }   
             
-    //     }
-    //     return null;
-    // }
+        }
+        return null;
+    }
 
     return (
         <div>
             {comments.map((comment, index) => (
                 <div className="comment" key={index} style={{border: "1px solid black", cursor: "pointer"}} onClick={() =>handleCommentOnClick(comment)}>
-                    {/* <div>
+                    <div>
                         {GetPostFromComment(comment).title}
-                    </div> */}
+                    </div>
                     <div>
                         {comment.commentedBy + " · " + GetTimestamp(new Date(comment.commentedDate))}
                     </div>
@@ -252,6 +246,18 @@ export default function DisplayUserProfile(props){
         }
         return res;
     }
+
+
+    function findComment(commentID){
+        const commentArray = comments;
+        console.log("Comment Array: ", commentArray);
+        
+        for (let i = 0; i < commentArray.length; i++){
+          if (commentArray[i]._id == commentID){
+            return commentArray[i];
+          }
+        }
+      }
 
     function getPostsFromUser (displayName) {
         let res = []
@@ -352,6 +358,7 @@ export default function DisplayUserProfile(props){
                     setEditCommentState = {setEditCommentState}
                     setUserProfileState = {setUserProfileState}
                     setTempComment = {setTempComment}
+                    findComment = {findComment}
                 />}
             </div>
         </div>
