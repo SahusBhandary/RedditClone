@@ -6,7 +6,6 @@ import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 axios.defaults.withCredentials = true;
 
-
 export default function DisplayWelcomePage(props) {
     const [newUserState, setNewUserState] = useState(false);
     const [existingUserState, setExistingUserState] = useState(false);
@@ -24,7 +23,6 @@ export default function DisplayWelcomePage(props) {
                     withCredentials: true,
                 });
                 
-
                 if (tokenResponse?.data){
     
                     const user = jwtDecode(tokenResponse.data);
@@ -33,7 +31,6 @@ export default function DisplayWelcomePage(props) {
                         setLogOutState(false);
                     }
                 }
-
             }
             catch(error){
                 console.log("Error fetching data: ", error);
@@ -47,9 +44,9 @@ export default function DisplayWelcomePage(props) {
     }, [])
 
 
-  if (isLoading ) {
-    return <div>Loading...</div>; 
-  }
+    if (isLoading ) {
+        return <div>Loading...</div>; 
+    }
 
     const guestUserOnClick = () => {
         setLogOutState(false);
@@ -140,9 +137,14 @@ export default function DisplayWelcomePage(props) {
     return (
         <>
             <div className = "welcomePageComponent">
-                <button id = "newUser" onClick = {newUserOnClick}> Register as a new user </button>
-                <button id = "existingUser" onClick = {existingUserOnClick}> Login as existing user </button>
-                <button id = "guestUser" onClick = {guestUserOnClick}> Continue as guest user </button>
+                <div style = {{fontWeight: "bold", fontSize: "72px", display: "flex", justifyContent: "center"}}> Welcome to Phreddit </div>
+                <div style={{display:"flex", width:"100%", justifyContent:"center"}}>
+                    <div style = {{width: "25%", display: "flex", flexDirection: "column", justfiyContent: "center"}}>
+                        <button id = "newUser" onClick = {newUserOnClick}> Register as a new user </button>
+                        <button id = "existingUser" onClick = {existingUserOnClick}> Login as existing user </button>
+                        <button id = "guestUser" onClick = {guestUserOnClick}> Continue as guest user </button>
+                    </div>
+                </div>
             </div> 
         </>
     );

@@ -205,7 +205,7 @@ export default function EditPost(props) {
         return "";
     }
     
-    const onDeletePostClick = () => {
+    const onDeletePostClick = async () => {
         let commentList = [];
         for (let i = 0; i < tempPost.commentIDs.length; i++){
             commentList.push(tempPost.commentIDs[i])
@@ -220,13 +220,18 @@ export default function EditPost(props) {
             )
         }
         const response = axios.delete(`http://localhost:8000/phreddit/post/${tempPost._id}`)
-        setPosts((prevPosts) =>
+        setPosts((prevPosts) => 
             prevPosts.filter((post) => post._id !== tempPost._id)
         );
 
+
         let postCommunity = GetCommunityFromPost(tempPost)
 
-        const updatedCommunity = axios.put(`http://localhost:8000/phreddit/community/${postCommunity._id}/removePostFromCommunity`, {postID: tempPost._id});
+        let updatedCommunity = await axios.put(`http://localhost:8000/phreddit/community/${postCommunity._id}/removePostFromCommunity`, {postID: tempPost._id});
+        updatedCommunity = updatedCommunity.data.community;
+        console.log(updatedCommunity);
+        
+        
         setCommunities((prevCommunities) => {
             const updatedCommunities = prevCommunities.map((community) =>
                 community._id === updatedCommunity._id ? updatedCommunity : community

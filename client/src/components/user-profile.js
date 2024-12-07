@@ -8,7 +8,7 @@ export function DisplayUserPosts(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, displayCommunityName = true,
         posts, communities, comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, user,
-        setUserProfileState, setEditPostState, setTempPost, setEditCommunityState
+        setUserProfileState, setEditPostState, setTempPost, setEditCommunityState, 
     } = props;
 
     const incrementViewCount = async(postID) => {
@@ -113,26 +113,61 @@ export function DisplayCommentList(props){
         setUserProfileState(false);
         setEditCommentState(true);
     }
+
+    // function findComment(commentID){
+    //     const commentArray = comments;
+    //     for (let i = 0; i < commentArray.length; i++){
+    //       if (commentArray[i]._id == commentID){
+    //         return commentArray[i];
+    //       }
+    //     }
+    //   }
+
+    // function BuildThreadedList(commentList){
+    //     const res = [];
+    //     function dfs(commentList){ 
+          
+    //       if (commentList.length == 0){    
+    //         res.push(null);
+    //         return;
+    //       }
+    //       console.log("comment list [i]: ", commentList);
+    //       for (let i = 0; i < commentList.length; i++){
+    //         res.push(findComment(commentList[i]));
+            
+    //         dfs(findComment(commentList[i]).commentIDs);
+    //       }
+    //     }
+    //     dfs(commentList);
+        
+    //     return res;
+    // }
     
-    const getPostFromComment = (comment) => {
-        console.log("comment object: ", comment);
-        console.log("postArray: ", posts);
+    // const GetPostFromComment = (comment) => {
+    //     console.log("comment object: ", comment);
+    //     console.log("postArray: ", posts);
 
-        for (let i = 0; i < posts.length; i++) {
-            if (posts[i].commentIDs.includes(comment._id)) {
-                return posts[i];
-            }
-        }
-        return null;
-    }
-
+    //     for (let i = 0; i < posts.length; i++) {
+    //         for (let j = 0; j < posts[i].commentIDs.length; j++){
+    //             console.log(findComment(posts[i].commentIDs[j]));
+                
+    //             let commentList = BuildThreadedList(findComment(posts[i].commentIDs[j])).filter((comment) => comment != null);
+    //             commentList = commentList.map((comment) => comment._id)
+    //             if (commentList.includes(comment._id)){
+    //                 return posts[i];
+    //             }
+    //         }   
+            
+    //     }
+    //     return null;
+    // }
 
     return (
         <div>
             {comments.map((comment, index) => (
                 <div className="comment" key={index} style={{border: "1px solid black", cursor: "pointer"}} onClick={() =>handleCommentOnClick(comment)}>
                     {/* <div>
-                        {getPostFromComment(comment).title}
+                        {GetPostFromComment(comment).title}
                     </div> */}
                     <div>
                         {comment.commentedBy + " · " + GetTimestamp(new Date(comment.commentedDate))}

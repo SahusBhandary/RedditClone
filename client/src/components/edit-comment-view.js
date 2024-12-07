@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import axios from 'axios'
 
 export default function EditComment(props){
-    const {setEditCommentState, setUserProfileState, setComments, tempComment, BuildThreadedList, comments} = props;
+    const {setEditCommentState, setUserProfileState, setComments, tempComment, BuildThreadedList, comments, posts, setPosts} = props;
     const commentInputRef = useRef(null);
 
     function GetCommentFromCommentID(commentID){
@@ -38,13 +38,54 @@ export default function EditComment(props){
         }
     }
 
+    function findComment(commentID){
+        const commentArray = comments;
+        for (let i = 0; i < commentArray.length; i++){
+          if (commentArray[i]._id == commentID){
+            return commentArray[i];
+          }
+        }
+      }
+
+    const GetPostFromComment = (comment) => {
+        console.log("comment object: ", comment);
+        console.log("postArray: ", posts);
+
+        for (let i = 0; i < posts.length; i++) {
+            for (let j = 0; j < posts[i].commentIDs.length; j++){
+                let commentList = BuildThreadedList(findComment(posts[i].commentIDs[j]).commentIDs).filter((comment) => comment != null);
+                console.log(commentList);
+                commentList = commentList.map((comment) => comment._id)
+                if (commentList.includes(comment._id)){
+                    return posts[i];
+                }
+            }   
+            
+        }
+        return null;
+    }
+
+    
+
     const handleDeleteOnClick = async () => {
         let deletedList = BuildThreadedList(tempComment.commentIDs);
 
         try{
             if (deletedList[0] == null){
-                await axios.put(`http://localhost:8000/phreddit/post/${tempComment._id}/removeCommentFromPost`)
+                console.log("Temp Comment: ", tempComment);
+                let commentedPost = GetPostFromComment(tempComment);
+                console.log("Commented Post: ", commentedPost)
+                const response = await axios.put(`http://localhost:8000/phreddit/post/${commentedPost._id}/removeCommentFromPost`, {commentID: tempComment._id})
+                const updatedPost = response.data.post
+                setPosts((prevPosts) => {
+                    const updatedPosts = prevPosts.map((post) =>
+                        post._id === updatedPost._id ? updatedPost : post
+                    );
+                    console.log("Updated Post in Callback:", updatedPost);
+                    return updatedPosts;
+                });  
             }
+            
         }
         catch (error){
             console.error("Error deleting comments:", error);

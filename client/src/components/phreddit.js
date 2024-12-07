@@ -142,6 +142,7 @@ const otherCommunities = () => {
 
 function GetPostFromPostID(postID) {
   const postArray = posts;
+  console.log(postArray);
   for (let i = 0; i < postArray.length; i++) {
       if (postArray[i]._id == postID) {
           return postArray[i]
@@ -462,6 +463,8 @@ if (logOutState){
         comments = {comments}
         setComments = {setComments}
         BuildThreadedList = {BuildThreadedList}
+        posts = {posts}
+        setPosts = {setPosts}
        />}
       </div>
 
