@@ -278,10 +278,17 @@ export default function DisplayUserProfile(props){
         }
         return res;
     }
+
+    let communityArray = communities;
+    let userPostArray = posts;
+    let userCommentArray = comments;
     
-    const communityArray = getCommunitiesFromUser(user.displayName);
-    const userPostArray = getPostsFromUser(user.displayName);
-    const userCommentArray = getCommentsFromUser(user.displayName);
+    if (user.isAdmin == false){
+        communityArray = getCommunitiesFromUser(user.displayName);
+        userPostArray = getPostsFromUser(user.displayName);
+        userCommentArray = getCommentsFromUser(user.displayName);
+    }
+    
     
     const communityOnClick = () => {
         /* returns an array of all communities created by the user */

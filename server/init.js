@@ -15,6 +15,7 @@ const PostModel = require('./models/posts');
 const CommentModel = require('./models/comments');
 const LinkFlairModel = require('./models/linkflairs');
 const UserModel = require('./models/users');
+const bcrypt = require('bcrypt');
 
 let userArgs = process.argv.slice(2);
 console.log("arguments: ", userArgs);
@@ -89,6 +90,10 @@ function createUser(userObj) {
 }
 
 async function initializeDB() {
+    const saltRounds = 10;
+    const hashedPassword1 = await bcrypt.hash(userArgs[3], saltRounds);
+    const hashedPassword2 = await bcrypt.hash("password", saltRounds);
+    const hashedPassword3 = await bcrypt.hash("password123", saltRounds);
 
     /* USERS */
     const adminUser = {
@@ -96,7 +101,7 @@ async function initializeDB() {
         lastName: 'Wang',
         email: userArgs[1],
         displayName: userArgs[2],
-        password: userArgs[3],
+        password: hashedPassword1,
         reputation: 1000,
         isAdmin: true,
     };
@@ -106,7 +111,7 @@ async function initializeDB() {
         lastName: 'Bhandary',
         email: 'sahusbhandary04@gmail.com',
         displayName: 'Sahus',
-        password: 'password',
+        password: hashedPassword2,
         reputation: 100,
         isAdmin: false,
     }
@@ -116,7 +121,7 @@ async function initializeDB() {
         lastName: 'Doe',
         email: 'janedoe@gmail.com',
         displayName: 'Jane',
-        password: 'cse316',
+        password: hashedPassword3,
         reputation: 100,
         isAdmin: false,
     }
