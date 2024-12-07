@@ -4,8 +4,15 @@ import axios from 'axios'
 export default function EditComment(props){
     const {setEditCommentState, setUserProfileState, setComments, tempComment, BuildThreadedList, comments} = props;
     const commentInputRef = useRef(null);
-    console.log(tempComment);
-    console.log(BuildThreadedList(tempComment.commentIDs));
+
+    function GetCommentFromCommentID(commentID){
+        const commentArray = comments;
+        for(let i = 0; i < commentArray.length; i++){
+            if (commentArray[i]._id == commentID){
+                return commentArray[i];
+            }
+        }
+    }
     
     const handleAddCommentOnClick = () => {
         if (commentInputRef.current.value === "") {
@@ -33,11 +40,9 @@ export default function EditComment(props){
 
     const handleDeleteOnClick = async () => {
         let deletedList = BuildThreadedList(tempComment.commentIDs);
-        console.log(deletedList);
 
         try{
             if (deletedList[0] == null){
-                console.log("working");
                 await axios.put(`http://localhost:8000/phreddit/post/${tempComment._id}/removeCommentFromPost`)
             }
         }
@@ -47,6 +52,7 @@ export default function EditComment(props){
         
         deletedList = deletedList.filter((comment)=> comment != null);
         deletedList.unshift(tempComment);
+        /* array of comment ids that represent the comments that need to be deleted */
         const deleteIds = deletedList.map((comment) => comment._id);
 
         try {
@@ -55,26 +61,30 @@ export default function EditComment(props){
                     deleteIds.map((id) => axios.delete(`http://localhost:8000/phreddit/comment/${id}`))
                 );
     
-                for (let i = 0; i < deleteIds.length; i++){
-                    for (let j = 0; j < comments.length; j++){
-                        console.log(comments[j].commentIDs);
-                        console.log(deleteIds[i]);
-                        
-                        if (comments[j].commentIDs.includes(deleteIds[i])){
-                            console.log("Working");
-                            axios.put(`http://localhost:8000/phreddit/comment/${comments[j]._id}/removeCommentID`, {commentID: deleteIds[i]})
+                let updatedComments = [...comments];
+                for (let i = deleteIds.length - 1; i >= 0; i--) {
+                    for (let j = 0; j < comments.length; j++) {
+                        if (comments[j].commentIDs.includes(deleteIds[i])) {
+                            console.log("Comment:", comments[j]);
+                            console.log("Delete:", GetCommentFromCommentID(deleteIds[i]));
+                            
+                            await axios.put(
+                                `http://localhost:8000/phreddit/comment/${comments[j]._id}/removeCommentID`,
+                                { commentID: deleteIds[i] }
+                            );
+
+                            // Remove the comment from the temporary variable
+                            updatedComments = updatedComments.filter(
+                                (comment) => comment._id !== deleteIds[i]
+                            );
                         }
                     }
                 }
+                console.log("Updated Comments: ", updatedComments);
+                
+                setComments(updatedComments);
             }
-            
-
             // Update the state by filtering out deleted comments
-            setComments((prevComments) =>
-                prevComments.filter((comment) => !deleteIds.includes(comment._id))
-            );
-
-
             // Optionally, reset the editing state
             setUserProfileState(true);
             setEditCommentState(false);
@@ -82,7 +92,6 @@ export default function EditComment(props){
             console.error("Error deleting comments:", error);
             alert("An error occurred while deleting comments.");
         }
-        
     }
 
     const handleCancelOnClick = () => {

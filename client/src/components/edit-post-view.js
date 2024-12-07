@@ -2,11 +2,10 @@
 import React, { useRef } from 'react';
 import axios from 'axios';
 
-
 export default function EditPost(props) {
     const {otherInputState, setOtherInputState,
         linkFlairs, communities, setPosts, setLinkFlairs, setCommunities, 
-        user, tempPost, setEditPostState, setUserProfileState
+        user, tempPost, setEditPostState, setUserProfileState, BuildThreadedList, comments, setComments
     } = props
     
     /* Returns a list of all community names */
@@ -98,23 +97,30 @@ export default function EditPost(props) {
     }
 
     const UpdatePostIDs = async (prevCommunityID, communityID, postID) => {
+        /* Remove post ID from previous community */
         const removePostID = await axios.put(`http://localhost:8000/phreddit/community/${prevCommunityID}/removePostID`, {
             postID: postID,
         });
+        
+        /* Add post ID to the new community */
         const response = await axios.put(`http://localhost:8000/phreddit/community/${communityID}/addPostID`, {
             postID: postID,
         });
 
+        console.log("Updated Community Response:", response.data);
+
         const updatedCommunity = response.data;
-        console.log(updatedCommunity);
-        
+
+        /* Update the community state in the front end */
         setCommunities((prevCommunities) => {
-            console.log("Previous Communities:", prevCommunities);
-            console.log("Updated Community:", updatedCommunity);
-            return prevCommunities.map((community) =>
+            const updatedCommunities = prevCommunities.map((community) =>
                 community._id === updatedCommunity._id ? updatedCommunity : community
             );
-        });
+            console.log("Updated Communities in Callback:", updatedCommunities);
+            return updatedCommunities;
+        });        
+
+        console.log(communities);
     }
 
     function GetCommunityFromPost(post){
@@ -146,12 +152,14 @@ export default function EditPost(props) {
             linkFlairID: chosenLinkFlair._id,
             postedBy: user.displayName,
         });
+        
         const updatedPost = response.data;
         let prevCommunityID = GetCommunityFromPost(tempPost)._id
-        console.log(postCommunityRef);
-        
         let newCommunityID = GetCommunityFromCommunityName(postCommunityRef)._id
-        console.log()
+
+        console.log(prevCommunityID);
+        console.log(newCommunityID);
+
         setPosts((prevPosts) =>
             prevPosts.map((post) =>
                 post._id === updatedPost._id ? updatedPost : post
@@ -169,11 +177,63 @@ export default function EditPost(props) {
 
     const onMakeChangeButtonClick = async () => {
         chosenLinkFlair = await chooseLinkFlair();
-        console.log(postCommunityRef.current.value);
-        
         triggerEditPostRequest(postCommunityRef.current.value, chosenLinkFlair);
         setEditPostState(false);
         setUserProfileState(true);
+    }
+
+    function GetCommentFromCommentID(commentID){
+        const commentArray = comments;
+        for(let i = 0; i < commentArray.length; i++){
+            if (commentArray[i]._id == commentID){
+                return commentArray[i];
+            }
+        }
+    }
+
+    function GetCommunityFromPost(post){        
+        let postID = post._id;
+        
+        const communityArray = communities;
+        for (let i = 0; i < communityArray.length; i++){
+            for (let j = 0; j < communityArray[i].postIDs.length; j++){
+                if (communityArray[i].postIDs[j] == (postID)){
+                    return communityArray[i];
+                }
+            }
+        }
+        return "";
+    }
+    
+    const onDeletePostClick = () => {
+        let commentList = [];
+        for (let i = 0; i < tempPost.commentIDs.length; i++){
+            commentList.push(tempPost.commentIDs[i])
+            let threadedComments = BuildThreadedList(GetCommentFromCommentID(tempPost.commentIDs[i]).commentIDs)
+            threadedComments = threadedComments.filter((comment) => comment !== null);
+            threadedComments.map((comment) => commentList.push(comment._id));             
+        }
+        for (let i = 0; i < commentList.length; i++){
+            const response = axios.delete(`http://localhost:8000/phreddit/comment/${commentList[i]}`);
+            setComments((prevComments) => 
+                prevComments.filter((comment) => comment._id != commentList[i])
+            )
+        }
+        const response = axios.delete(`http://localhost:8000/phreddit/post/${tempPost._id}`)
+        setPosts((prevPosts) =>
+            prevPosts.filter((post) => post._id !== tempPost._id)
+        );
+
+        let postCommunity = GetCommunityFromPost(tempPost)
+
+        const updatedCommunity = axios.put(`http://localhost:8000/phreddit/community/${postCommunity._id}/removePostFromCommunity`, {postID: tempPost._id});
+        setCommunities((prevCommunities) => {
+            const updatedCommunities = prevCommunities.map((community) =>
+                community._id === updatedCommunity._id ? updatedCommunity : community
+            );
+            console.log("Updated Communities in Callback:", updatedCommunities);
+            return updatedCommunities;
+        });    
     }
 
     return (
@@ -200,6 +260,7 @@ export default function EditPost(props) {
             <textarea id = "postContent" ref = {postContentRef} defaultValue = {tempPost.content} style = {{height: "60px", width: "300px"}}/>
             <div>
                 <button id = "postSubmitButton" onClick = {onMakeChangeButtonClick}> Make Changes </button>
+                <button onClick={onDeletePostClick}>Delete Post</button>
             </div>
         </div>
     );

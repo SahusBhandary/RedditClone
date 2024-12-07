@@ -87,8 +87,6 @@ export default function Post(props){
     };
     fetchData();
 
-
-
     let upvoteCount = post.upvoteCount;
     const upvoteOnClick = async (post) => {
         if (user.reputation >= 50){

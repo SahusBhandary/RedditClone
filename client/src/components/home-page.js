@@ -75,40 +75,27 @@ export default function DisplayHomepage(props){
         userOtherPosts = posts;
     }
 
-    
-
-    let subscibedNewestSortedArray = newestPost(userSubscribedPosts);
-    let subscibedOldestSortedArray = oldestPost(userSubscribedPosts);
+    let subscribedNewestSortedArray = newestPost(userSubscribedPosts);
+    let subscribedOldestSortedArray = oldestPost(userSubscribedPosts);
     let subscribedActiveSortedArray = sortByActiveComments(userSubscribedPosts);
-    console.log(subscibedNewestSortedArray);
-    console.log(subscibedOldestSortedArray);
-    console.log(subscribedActiveSortedArray);
-    
-    
     
     let otherNewestSortedArray = newestPost(userOtherPosts);
     let otherOldestSortedArray = oldestPost(userOtherPosts);
     let otherActiveSortedArray = sortByActiveComments(userOtherPosts)
-    console.log("Other Newest: ", otherNewestSortedArray);
-    console.log("Other Oldest: ",otherOldestSortedArray);
-    console.log("Other Active: ",otherActiveSortedArray);
-    
-    
-    
 
     const [oldestPostState, handleOldestOnClick] = useState(false);
     const handleOldestButtonView = () => {
         handleOldestOnClick(true);
         handleNewestOnClick(false);
         handleActiveOnClick(false);
-        setPostArray(subscibedOldestSortedArray);
+        setPostArray(subscribedOldestSortedArray);
     }
     const [newestPostState, handleNewestOnClick] = useState(true);
     const handleNewestButtonView = () => {
         handleNewestOnClick(true);
         handleOldestOnClick(false);
         handleActiveOnClick(false);
-        setPostArray(subscibedNewestSortedArray);
+        setPostArray(subscribedNewestSortedArray);
     }
     const [activePostState, handleActiveOnClick] = useState(false);
     const handleActiveButtonView = () => {
@@ -142,7 +129,7 @@ export default function DisplayHomepage(props){
                         setHomePageState={setHomePageState}
                         setCommunityViewState = {setCommunityViewState}
                         setPostPageView = {setPostPageView}
-                        postArray = {subscibedNewestSortedArray}
+                        postArray = {subscribedNewestSortedArray}
                         setPostArray = {setPostArray}
                         setAddCommentViewState = {setAddCommentViewState}
                         posts = {posts}
@@ -163,7 +150,7 @@ export default function DisplayHomepage(props){
                         setHomePageState={setHomePageState}
                         setCommunityViewState = {setCommunityViewState}
                         setPostPageView = {setPostPageView}
-                        postArray = {subscibedOldestSortedArray}
+                        postArray = {subscribedOldestSortedArray}
                         setPostArray = {setPostArray}
                         setAddCommentViewState = {setAddCommentViewState}
                         posts = {posts}

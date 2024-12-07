@@ -525,7 +525,8 @@ app.put('/phreddit/comment/:id/updateComment', async(req, res) => {
 app.put('/phreddit/comment/:id/removeCommentID', async(req, res) => {
     const { id } = req.params;
     const { commentID } = req.body;
-    console.log("id: ", id);
+
+    console.log("id received in API call:", id);
     console.log("comment id: ", commentID);
     
     try{
@@ -534,6 +535,8 @@ app.put('/phreddit/comment/:id/removeCommentID', async(req, res) => {
             { $pull: {commentIDs: commentID}},
             { new: true }
         )
+        console.log(updatedComment);
+        
         if (!updatedComment){
             return res.status(404).json({ message: "Could not update comment" });
         }
@@ -564,6 +567,27 @@ app.put('/phreddit/post/:id/removeCommentFromPost', async (req, res) => {
     } catch (error) {
         console.error("Error removing comment:", error);
         res.status(500).json({ message: "Error removing comment", error });
+    }
+});
+
+app.put('/phreddit/community/:id/removePostFromCommunity', async(req, res) => {
+    const { id } = req.params;
+    const { postID } = req.body;
+
+    try{
+        const updatedCommunity = await Community.findByIdAndUpdate(
+            id,
+            { $pull: { postIDs: postID }},
+            { new: true }
+        );
+        if (!updatedCommunity){
+            return res.status(404).json({ message: "Community Not Found"})
+        }
+        res.status(200).json({message: "Post Removed Successfully", community: updatedCommunity})
+    }
+    catch(error){
+        console.error("Error Removing Post: ", error);
+        res.status(500).json({message: "Error removing post", error});
     }
 });
 
@@ -609,31 +633,24 @@ app.delete('/phreddit/post/:id', async(req, res) => {
 
     try{
         const deletedPost = await Post.findByIdAndDelete(id);
-        res.send(200).json({message:"Post Successfully deleted"})
-    }
-    catch(error){
+        res.status(200).json({message:"Post Successfully deleted"})
+    } catch(error){
         res.status(500).json({message: "Error deleting post"})
     }
 })
 
 app.delete('/phreddit/community/:id', async(req, res) => {
     const { id } = req.params;
-
-    try{
+    try {        
         const deletedCommunity = await Community.findByIdAndDelete(id);
-        res.send(200).json({message:"Community Successfully deleted"})
-    }
-    catch(error){
-        res.send(500).json({message: "Error deleting community"})
+        if (!deletedCommunity) {
+            return res.status(404).json({ message: "Community not found" });
+        }
+        return res.status(200).json({message:"Community Successfully deleted"});
+    } catch (error) {
+        return res.status(500).json({message: "Error deleting community"});
     }
 })
-
-
-
-
-
-
-
 
 app.get("/", function (req, res) {
     res.send("Hello Phreddit!");

@@ -48,6 +48,8 @@ export default function CreateCommunity(props) {
                 });
                 const createdCommunity = response.data;
                 setCommunities((prevCommunities) => [...prevCommunities, createdCommunity]);
+                console.log(communities);
+                
                 setCommunityViewState(createdCommunity.name);
                 setCreateCommunity(false);
                 

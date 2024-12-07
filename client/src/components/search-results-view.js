@@ -17,10 +17,22 @@ function newestPost(postArray) {
 export default function DisplaySearchView(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, searchResultValue,
-        BuildThreadedList, communities, linkFlairs, posts, comments, setPosts, user, setUserProfileState
+        threadedList, setThreadedList, BuildThreadedList, communities, linkFlairs, posts, comments, setPosts, user, setUserProfileState,
+        subscribedPosts, guestUserState, otherPosts
+        
     } = props;
 
-    
+    /* Subscribed Posts */
+    let userSubscribedPosts = [];
+    let userOtherPosts = [];
+    let searchResultsPostIDs = postArray.map((post) => post._id)
+    if (guestUserState == false){
+        userSubscribedPosts = subscribedPosts().filter((post) => searchResultsPostIDs.includes(post._id));
+        userOtherPosts = otherPosts().filter((post) => searchResultsPostIDs.includes(post._id));;
+    }
+    else{
+        userOtherPosts = postArray
+    }
 
     function findPostsFromCommentID(searchCommentID) {
         const postArray = posts;
@@ -46,6 +58,7 @@ export default function DisplaySearchView(props){
         }
         return sortByActiveComment(allComments)
     }
+
     function sortByActiveComments(postArray) {
         const postSet = new Set();
         const activeSortedArray = sortByActive(postArray);
@@ -61,30 +74,36 @@ export default function DisplaySearchView(props){
         return Array.from(postSet);
         
     }
-    let newestSortedArray = newestPost(postArray);
-    let oldestSortedArray = oldestPost(postArray);
-    let activeSortedArray = sortByActiveComments(postArray);
+    // let newestSortedArray = newestPost(postArray);
+    // let oldestSortedArray = oldestPost(postArray);
+    // let activeSortedArray = sortByActiveComments(postArray);
+    let subscribedNewestSortedArray = newestPost(userSubscribedPosts);
+    let subscribedOldestSortedArray = oldestPost(userSubscribedPosts);
+    let subscribedActiveSortedArray = sortByActiveComments(userSubscribedPosts);
+    let otherNewestSortedArray = newestPost(userOtherPosts);
+    let otherOldestSortedArray = oldestPost(userOtherPosts);
+    let otherActiveSortedArray = sortByActiveComments(userOtherPosts)
 
     const [oldestPostState, handleOldestOnClick] = useState(false);
     const handleOldestButtonView = () => {
         handleOldestOnClick(true);
         handleNewestOnClick(false);
         handleActiveOnClick(false);
-        setPostArray(newestSortedArray);
+        setPostArray(subscribedOldestSortedArray);
     }
     const [newestPostState, handleNewestOnClick] = useState(true);
     const handleNewestButtonView = () => {
         handleNewestOnClick(true);
         handleOldestOnClick(false);
         handleActiveOnClick(false);
-        setPostArray(oldestSortedArray);
+        setPostArray(subscribedNewestSortedArray);   
     }
     const [activePostState, handleActiveOnClick] = useState(false);
     const handleActiveButtonView = () => {
         handleOldestOnClick(false);
         handleNewestOnClick(false);
         handleActiveOnClick(true);
-        setPostArray(activeSortedArray);
+        setPostArray(subscribedActiveSortedArray);
     }
     
     return(
@@ -101,14 +120,15 @@ export default function DisplaySearchView(props){
                 <div style = {{margin: "5px 0px 5px 5px"}}>{postArray.length + " Post(s)"}</div>
             </div>
             <div>
-                {newestPostState && <DisplayPosts 
+                {guestUserState == false ? <div>Subscribed Posts</div> : ""}
+                {guestUserState == false ? newestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
                     setCreatePostState = {setCreatePostState}
                     setCreateCommunity = {setCreateCommunity}
                     setHomePageState={setHomePageState}
                     setCommunityViewState = {setCommunityViewState}
                     setPostPageView = {setPostPageView}
-                    postArray = {newestSortedArray}
+                    postArray = {subscribedNewestSortedArray}
                     setPostArray = {setPostArray}
                     setAddCommentViewState = {setAddCommentViewState}
                     posts = {posts}
@@ -116,6 +136,66 @@ export default function DisplaySearchView(props){
                     communities = {communities}
                     linkFlairs = {linkFlairs}
                     BuildThreadedList = {BuildThreadedList}
+                    setPosts = {setPosts}
+                    user={user}
+                    setUserProfileState = {setUserProfileState}
+                /> : "" }
+                {guestUserState == false ? oldestPostState && <DisplayPosts 
+                    handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                    setCreatePostState = {setCreatePostState}
+                    setCreateCommunity = {setCreateCommunity}
+                    setHomePageState={setHomePageState}
+                    setCommunityViewState = {setCommunityViewState}
+                    setPostPageView = {setPostPageView}
+                    postArray = {subscribedOldestSortedArray}
+                    setPostArray = {setPostArray}
+                    setAddCommentViewState = {setAddCommentViewState}
+                    posts = {posts}
+                    comments = {comments}
+                    communities = {communities}
+                    linkFlairs = {linkFlairs}
+                    BuildThreadedList = {BuildThreadedList}
+                    setPosts = {setPosts}
+                    user={user}
+                    setUserProfileState = {setUserProfileState}
+                /> : "" }
+                {guestUserState == false ? activePostState && <DisplayPosts 
+                    handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                    setCreatePostState = {setCreatePostState}
+                    setCreateCommunity = {setCreateCommunity}
+                    setHomePageState={setHomePageState}
+                    setCommunityViewState = {setCommunityViewState}
+                    setPostPageView = {setPostPageView}
+                    postArray = {subscribedActiveSortedArray}
+                    setPostArray = {setPostArray}
+                    setAddCommentViewState = {setAddCommentViewState}
+                    posts = {posts}
+                    comments = {comments}
+                    communities = {communities}
+                    linkFlairs = {linkFlairs}
+                    BuildThreadedList = {BuildThreadedList}
+                    setPosts = {setPosts}
+                    user={user}
+                    setUserProfileState = {setUserProfileState}
+                /> : ""}
+                {guestUserState == false ? <div>Other Posts</div> : ""}
+                {newestPostState && <DisplayPosts 
+                    handleSearchBarOnEnter = {handleSearchBarOnEnter}
+                    setCreatePostState = {setCreatePostState}
+                    setCreateCommunity = {setCreateCommunity}
+                    setHomePageState={setHomePageState}
+                    setCommunityViewState = {setCommunityViewState}
+                    setPostPageView = {setPostPageView}
+                    postArray = {otherNewestSortedArray}
+                    setPostArray = {setPostArray}
+                    setAddCommentViewState = {setAddCommentViewState}
+                    posts = {posts}
+                    comments = {comments}
+                    communities = {communities}
+                    linkFlairs = {linkFlairs}
+                    BuildThreadedList = {BuildThreadedList}
+                    threadedList = {threadedList}
+                    setThreadedList = {setThreadedList}
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
@@ -127,7 +207,7 @@ export default function DisplaySearchView(props){
                     setHomePageState={setHomePageState}
                     setCommunityViewState = {setCommunityViewState}
                     setPostPageView = {setPostPageView}
-                    postArray = {oldestSortedArray}
+                    postArray = {otherOldestSortedArray}
                     setPostArray = {setPostArray}
                     setAddCommentViewState = {setAddCommentViewState}
                     posts = {posts}
@@ -135,6 +215,8 @@ export default function DisplaySearchView(props){
                     communities = {communities}
                     linkFlairs = {linkFlairs}
                     BuildThreadedList = {BuildThreadedList}
+                    threadedList = {threadedList}
+                    setThreadedList = {setThreadedList}
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
@@ -146,7 +228,7 @@ export default function DisplaySearchView(props){
                     setHomePageState={setHomePageState}
                     setCommunityViewState = {setCommunityViewState}
                     setPostPageView = {setPostPageView}
-                    postArray = {activeSortedArray}
+                    postArray = {otherActiveSortedArray}
                     setPostArray = {setPostArray}
                     setAddCommentViewState = {setAddCommentViewState}
                     posts = {posts}
@@ -154,15 +236,13 @@ export default function DisplaySearchView(props){
                     communities = {communities}
                     linkFlairs = {linkFlairs}
                     BuildThreadedList = {BuildThreadedList}
+                    threadedList = {threadedList}
+                    setThreadedList = {setThreadedList}
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
                 />}
             </div>
         </div>
-        
-        
     )
 }
-
-

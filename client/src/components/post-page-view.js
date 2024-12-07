@@ -7,7 +7,6 @@ export function DisplayComments (props){
 
     const commentArray = []
     
-    
     function GetCommentFromCommentID(commentID){
         const commentArray = comments;
         for(let i = 0; i < commentArray.length; i++){

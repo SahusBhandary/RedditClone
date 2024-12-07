@@ -25,7 +25,6 @@ export default function DisplayCommunityView(props) {
     
     useEffect(() => {
         // Update `joinedCommunityState` only when `community` or `user` changes
-        console.log(community.members);
         if (guestUserState == false){
             if (community && community.members.includes(user.displayName)) {
                 setJoinedCommunityState(true);

@@ -25,6 +25,7 @@ export default function Phreddit(props) {
   const [communities, setCommunities] = useState([]);
   const [comments, setComments] = useState([]);
   const [isLoading, setIsLoading] = useState(true); 
+
   
   // Hooks
   const [searchBarState, handleSearchBarOnEnter] = useState(false);
@@ -53,8 +54,6 @@ export default function Phreddit(props) {
   const [editCommunityState, setEditCommunityState] = useState(false);
   const [editCommentState, setEditCommentState] = useState(false);
   const [joinedCommunityState, setJoinedCommunityState] = useState(false);
-
-  console.log("test");
   
   useEffect(() => {
     const fetchData = async () => {
@@ -90,8 +89,10 @@ export default function Phreddit(props) {
     return <div>Loading...</div>; 
   }
 
-console.log("comments: ", comments);
-
+  console.log(comments);
+  console.log(posts);
+  
+  
 function findComment(commentID){
   const commentArray = comments;
   for (let i = 0; i < commentArray.length; i++){
@@ -204,6 +205,10 @@ if (logOutState){
         setLogOutState = {setLogOutState}
         setUserProfileState = {setUserProfileState}
         homePageState = {homePageState}
+        subscribedPosts = {subscribedPosts}
+        setEditCommentState = {setEditCommentState}
+        setEditCommunityState = {setEditCommunityState}
+        setEditPostState = {setEditPostState}
       />
       <div className = "pageBody">
         <DisplayNavigationBar
@@ -236,6 +241,9 @@ if (logOutState){
           user={user}
           joinedCommunities = {joinedCommunities}
           otherCommunities = {otherCommunities}
+          setEditCommentState = {setEditCommentState}
+          setEditCommunityState = {setEditCommunityState}
+          setEditPostState = {setEditPostState}
         />
         {homePageState && <DisplayHomepage
           handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -349,9 +357,14 @@ if (logOutState){
         communities = {communities}
         linkFlairs = {linkFlairs}
         BuildThreadedList = {BuildThreadedList}
+        threadedList = {threadedList}
+        setThreadedList = {setThreadedList}
         setPosts = {setPosts}
         user={user}
         setUserProfileState = {setUserProfileState}
+        subscribedPosts = {subscribedPosts}
+        otherPosts = {otherPosts}
+        guestUserState = {guestUserState}
        />}
        {addCommentViewState && <DisplayAddCommentView 
         setAddCommentViewState={setAddCommentViewState} 
@@ -432,6 +445,8 @@ if (logOutState){
         user={user}
         setUserProfileState = {setUserProfileState}
         setEditPostState = {setEditPostState}
+        BuildThreadedList = {BuildThreadedList}
+        setComments = {setComments}
        />}
        {editCommunityState && <EditCommunity 
         tempCommunity = {tempCommunity}

@@ -59,8 +59,6 @@ export default function DisplayNewUser(props) {
         let emailID = emailRef.current.value.substring(0,emailRef.current.value.indexOf("@"));
         let domain = emailRef.current.value.substring(emailRef.current.value.indexOf("@")+1,);
 
-        console.log("domain: ", domain);
-
         for (let i of specialCharacters) {
             if (domain.includes(i)) {
                 alert("email domain shouldn't include special characters");

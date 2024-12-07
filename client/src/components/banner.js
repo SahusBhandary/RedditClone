@@ -7,7 +7,8 @@ export default function DisplayBanner(props) {
         setCommunityViewState, setPostPageView, setPostArray, setAddCommentViewState, 
         createPostButtonState, setCreatePostButtonState, setHomeButtonState,
         setCreateCommunityButtonState, setCommunityNameLinkState, setSearchResultValue, setCommunityName, posts, comments,
-        BuildThreadedList, user, guestUserState, setCancelRequestState, setLogOutState, setUserProfileState, homePageState
+        BuildThreadedList, user, guestUserState, setCancelRequestState, setLogOutState, setUserProfileState, homePageState,
+        subscribedPosts, setEditCommentState, setEditPostState, setEditCommunityState
     } = props;
 
     function findPostsFromCommentID(searchCommentID) {
@@ -40,7 +41,7 @@ export default function DisplayBanner(props) {
           }
         }
         return null;
-      }
+    }
 
     function searchByTitleOrContent(input){
         const postArray = posts;
@@ -69,8 +70,6 @@ export default function DisplayBanner(props) {
             const postsFromComments = searchByComment(tokens[i]);
             postArray.push(postsFromComments);
         }
-
-        
         
         let postSet = new Set();
         for (let i = 0; i < postArray.length; i++){
@@ -79,15 +78,16 @@ export default function DisplayBanner(props) {
                     postSet.add(postArray[i][j])
                 }
             }
-            
         }
         return Array.from(postSet);
     }
+
     const searchBarRef = useRef(null);
     
     const searchBarOnEnter = () => {
         const searchTerm = searchBarRef.current.value;
         let results = GetSearchResults(searchTerm);
+        
         if (!results) {
             results = [];
         }
@@ -106,16 +106,16 @@ export default function DisplayBanner(props) {
         setSearchResultValue(searchBarRef.current.value);
         setCommunityName(false);
         setUserProfileState(false);
+        setEditCommentState(false);
+        setEditCommunityState(false);
+        setEditPostState(false);
     }
-    console.log(homePageState);
     
-
     const homeButtonOnClick = () => {
         setCommunityNameLinkState(false);
         setCreateCommunityButtonState(false);
         setHomeButtonState(true);
         setCreatePostButtonState(false);
-        console.log("Setting HomePageState to true");
         if(homePageState == false){
             setHomePageState(true);
         }
@@ -130,6 +130,9 @@ export default function DisplayBanner(props) {
         setAddCommentViewState(false);
         setCommunityName(true);
         setUserProfileState(false);
+        setEditCommentState(false);
+        setEditCommunityState(false);
+        setEditPostState(false);
     }
 
     const createPostOnClick = () => {
@@ -147,6 +150,9 @@ export default function DisplayBanner(props) {
             setAddCommentViewState(false);
             setCommunityName(true);
             setUserProfileState(false);
+            setEditCommentState(false);
+            setEditCommunityState(false);
+            setEditPostState(false);
         }
         
     }
@@ -175,8 +181,10 @@ export default function DisplayBanner(props) {
             setAddCommentViewState(false);
             setCommunityName(false);
             setUserProfileState(true);
+            setEditCommentState(false);
+            setEditCommunityState(false);
+            setEditPostState(false);
         }
-        
     }
 
     return (

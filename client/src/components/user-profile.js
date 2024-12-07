@@ -7,8 +7,8 @@ import axios from 'axios';
 export function DisplayUserPosts(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, displayCommunityName = true,
-        posts, communities, comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState, setEditPostState, setTempPost,
-        setEditCommunityState
+        posts, communities, comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, user,
+        setUserProfileState, setEditPostState, setTempPost, setEditCommunityState
     } = props;
 
     const incrementViewCount = async(postID) => {
@@ -50,7 +50,6 @@ export function DisplayUserPosts(props){
         setTempPost(post);
     }
     
-    
     return(
       <div className = "mainContentSection" style={{maxHeight: "650px", overflowY: "scroll", width: "99%", padding: "5px"}}>
           {postArray.map((post, index) => (
@@ -76,8 +75,7 @@ export function DisplayUserPosts(props){
 }
 
 export function DisplayCommentList(props){
-    const {comments, setTempComment, setUserProfileState, setEditCommentState} = props;
-    console.log(comments);
+    const {comments, setTempComment, setUserProfileState, setEditCommentState, posts, postArray} = props;
     
     function GetTimestamp(date) {
         let timeDifference = new Date().getTime() - date.getTime();
@@ -115,16 +113,32 @@ export function DisplayCommentList(props){
         setUserProfileState(false);
         setEditCommentState(true);
     }
+    
+    const getPostFromComment = (comment) => {
+        console.log("comment object: ", comment);
+        console.log("postArray: ", posts);
+
+        for (let i = 0; i < posts.length; i++) {
+            if (posts[i].commentIDs.includes(comment._id)) {
+                return posts[i];
+            }
+        }
+        return null;
+    }
+
 
     return (
         <div>
             {comments.map((comment, index) => (
                 <div className="comment" key={index} style={{border: "1px solid black", cursor: "pointer"}} onClick={() =>handleCommentOnClick(comment)}>
+                    {/* <div>
+                        {getPostFromComment(comment).title}
+                    </div> */}
                     <div>
                         {comment.commentedBy + " · " + GetTimestamp(new Date(comment.commentedDate))}
                     </div>
                     <div>
-                        {comment.content}
+                        {(comment.content).substring(0,20)}
                     </div>
                 </div>
             ))}
@@ -133,7 +147,7 @@ export function DisplayCommentList(props){
 }
 
 export function DisplayCommunityList(props) {
-    const {communities, setEditCommunityState, setUserProfileState, setTempCommunity} = props;   
+    const {communities, setEditCommunityState, setUserProfileState, setTempCommunity, postArray} = props;   
     const GetCommunityName = () => {
         const solutionArray = [];
         const communityArray = communities;
@@ -174,13 +188,12 @@ export default function DisplayUserProfile(props){
         setCommunityViewState, setPostPageView, setPostArray, setAddCommentViewState, posts, communities, 
         comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, setUserProfileState, 
         setCreateCommunityButtonState, setHomeButtonState, setEditPostState,
-        setTempPost, setEditCommunityState, setTempCommunity, setTempComment, setEditCommentState
+        setTempPost, setEditCommunityState, setTempCommunity, setTempComment, setEditCommentState, postArray
     } = props;
     const memberSince = new Date(user.createdAt).toString();
     const [communityOnClickState, setCommunityOnClickState] = useState(false);
     const [postOnClickState, setPostOnClickState] = useState(false);
     const [commentOnClickState, setCommentOnClickState] = useState(false);
-    
 
     const handleCommunityNameOnClick = (communityName) => {
         setCreateCommunityButtonState(false);
@@ -225,21 +238,15 @@ export default function DisplayUserProfile(props){
         return res;
     }
     
-    
-    
     const communityArray = getCommunitiesFromUser(user.displayName);
     const userPostArray = getPostsFromUser(user.displayName);
     const userCommentArray = getCommentsFromUser(user.displayName);
-    console.log(userCommentArray);
     
-    
-
     const communityOnClick = () => {
         /* returns an array of all communities created by the user */
         setCommunityOnClickState(true);
         setPostOnClickState(false);
         setCommentOnClickState(false);
-
     }
 
     const postOnClick = () => {
@@ -303,7 +310,9 @@ export default function DisplayUserProfile(props){
                     setEditPostState = {setEditPostState}
                     setTempPost = {setTempPost}
                 />}
-                {commentOnClickState && <DisplayCommentList 
+                {commentOnClickState && <DisplayCommentList
+                    posts = {posts}
+                    postArray = {postArray} 
                     comments = {userCommentArray}
                     setEditCommentState = {setEditCommentState}
                     setUserProfileState = {setUserProfileState}

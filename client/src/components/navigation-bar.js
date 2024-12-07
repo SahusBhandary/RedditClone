@@ -31,7 +31,8 @@ export default function DisplayNavigationBar(props) {
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState,
         setCreatePostButtonState, homeButtonState, setHomeButtonState, createCommunityButtonState, setCreateCommunityButtonState,
         communityNameLinkState, setCommunityNameLinkState, communityViewState, setCommunityName, displayCommunityName,
-        posts, communities, comments, linkFlairs, setLogOutState, guestUserState, setUserProfileState, user, joinedCommunities, otherCommunities
+        posts, communities, comments, linkFlairs, setLogOutState, guestUserState, setUserProfileState, user, joinedCommunities, otherCommunities, 
+        setEditCommentState, setEditPostState, setEditCommunityState
     } = props;
     let sortedArray = []
     if(guestUserState == false){
@@ -56,7 +57,10 @@ export default function DisplayNavigationBar(props) {
             setCommunityViewState(false);
             setAddCommentViewState(false);
             setCommunityName(true);      
-            setUserProfileState(false);      
+            setUserProfileState(false); 
+            setEditCommentState(false);     
+            setEditCommunityState(false);
+            setEditPostState(false);
         }
 
     };
@@ -74,6 +78,9 @@ export default function DisplayNavigationBar(props) {
         setAddCommentViewState(false);
         setCommunityName(false);
         setUserProfileState(false);    
+        setEditCommentState(false);
+        setEditCommunityState(false);
+        setEditPostState(false);
     }
     const handleHomeButtonOnClick = () => {
         setCommunityNameLinkState(false);
@@ -88,7 +95,10 @@ export default function DisplayNavigationBar(props) {
         setPostPageView(false);
         setAddCommentViewState(false);
         setCommunityName(true);
-        setUserProfileState(false);    
+        setUserProfileState(false);  
+        setEditCommentState(false);  
+        setEditCommunityState(false);
+        setEditPostState(false);
     }
 
     const [homeButtonHoverState, setHomeButtonHoverState] = useState(false);

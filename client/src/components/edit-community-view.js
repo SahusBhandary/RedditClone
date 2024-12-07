@@ -6,8 +6,6 @@ export default function EditCommunity(props) {
     const communityNameInput = useRef(null);
     const descriptionInput = useRef(null);
 
-    console.log(tempCommunity);
-
     /* 
         Returns true if community name already exists, false otherwise
     */
@@ -33,7 +31,6 @@ export default function EditCommunity(props) {
             alert("Community Name Already exists")
         }
         else {
-
             const triggerEditCommunityRequest = async () => {
                 const response = await axios.put(`http://localhost:8000/phreddit/community/${tempCommunity._id}/updateCommunity`, {
                     name: communityNameInput.current.value,
@@ -49,9 +46,23 @@ export default function EditCommunity(props) {
                 setEditCommunityState(false);
             }
             triggerEditCommunityRequest();
-            
-            
         }
+    }
+
+    const onDeleteCommunityClick = async () => {
+        for (let i = 0; i < tempCommunity.postIDs.length; i++){
+            console.log("Post ID being sent:", tempCommunity.postIDs[i]);
+            const response = await axios.delete(`http://localhost:8000/phreddit/post/${tempCommunity.postIDs[i]}`);
+        }
+        console.log("Community ID being sent:", tempCommunity._id);
+        const response = await axios.delete(`http://localhost:8000/phreddit/community/${tempCommunity._id}`);
+
+        setCommunities((prevCommunities) =>
+            prevCommunities.filter((community) => community._id !== tempCommunity._id)
+        );
+
+        setUserProfileState(true);
+        setEditCommunityState(false);
     }
         
     return (
@@ -59,7 +70,10 @@ export default function EditCommunity(props) {
             <div id="createCommunityHeading" >Edit Community</div>
             <input placeholder="Community Name *" ref={communityNameInput} style = {{padding: "5px", margin: "10px 0px 5px 0px"}} defaultValue={tempCommunity.name}></input>
             <input placeholder="Description * " ref={descriptionInput} style = {{padding: "5px", marginBottom: "5px"}} defaultValue={tempCommunity.description}></input>
-            <button onClick={onEngenderCommunityClick}>Engender Community</button>
+            <div>
+                <button onClick={onEngenderCommunityClick} style = {{margin: "5px"}}>Edit Community</button>
+                <button onClick={onDeleteCommunityClick} style = {{margin: "5px"}}>Delete Community</button>
+            </div>
         </div>
     );
 }
