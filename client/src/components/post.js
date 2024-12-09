@@ -4,7 +4,7 @@ import axios from "axios";
 
 export default function Post(props){
     const {post, handlePostOnClick, displayCommunityName = true, posts, comments, linkFlairs, communities,
-        BuildThreadedList, threadedList, setThreadedList, incrementUpvoteCount, incrementDownvoteCount, user
+        BuildThreadedList, threadedList, setThreadedList, incrementUpvoteCount, incrementDownvoteCount, user, setPosts
     } = props;
 
     const [commentCount, setCommentCount] = useState(0);
@@ -88,25 +88,100 @@ export default function Post(props){
     fetchData();
 
     let upvoteCount = post.upvoteCount;
-    const upvoteOnClick = async (post) => {
-        if (user.reputation >= 50){
+    const upvoteOnClick = async (post) => {  
+        
+        if (post.upvoters.includes(user.displayName)){
+            alert("Cannot vote on a post twice!")
+        }
+        else if (user.displayName == post.postedBy){
+            alert("Cannot vote on your own post")
+        }
+        else if (user.reputation >= 50){
             upvoteCount = await incrementUpvoteCount(post._id);
-            const response = await axios.put(`http://localhost:8000/phreddit/user/${post.postedBy}/increaseReputation`);
+            let response = await axios.put(`http://localhost:8000/phreddit/post/${post._id}/addUpvoter`, {displayName: user.displayName});
+            let updatedPost = response.data.post;
+            post = updatedPost;
+            setPosts((prevPosts) =>
+                prevPosts.map((post) =>
+                    post._id === updatedPost._id ? updatedPost : post
+                )
+            );
+            response = await axios.put(`http://localhost:8000/phreddit/user/${post.postedBy}/increaseReputation`);
+            setPosts((prevPosts) =>
+                prevPosts.map((post) =>
+                    post._id === updatedPost._id ? updatedPost : post
+                )
+            );
+            if (post.downvoters.includes(user.displayName)){
+                console.log("Post: ", post);
+                
+                response = await axios.put(`http://localhost:8000/phreddit/post/${post._id}/removeDownvoter`, {displayName: user.displayName});
+                updatedPost = response.data.post;
+                post = updatedPost;
+                setPosts((prevPosts) =>
+                    prevPosts.map((post) =>
+                        post._id === updatedPost._id ? updatedPost : post
+                    )
+                );
+            }
         }
         else{
             alert("Reputation is too low")
         }
+        console.log("Upvoters: ", post.upvoters);
+        console.log("Downvoters: ", post.downvoters);   
     }
 
     let downvoteCount = post.downvoteCount;
     const downvoteOnClick = async (post) => {
-        if (user.reputation >= 50){
+        
+        if (post.downvoters.includes(user.displayName)){
+            alert("Cannot vote on a post twice!")
+        }
+        else if (user.displayName == post.postedBy){
+            alert("Cannot vote on your own post")
+        }
+        else if (user.reputation >= 50){
+            // Increment downvote count
             downvoteCount = await incrementDownvoteCount(post._id);
-            const response = await axios.put(`http://localhost:8000/phreddit/user/${post.postedBy}/decreaseReputation`);
+            // Add to downvote array
+            let response = await axios.put(`http://localhost:8000/phreddit/post/${post._id}/addDownvoter`, {displayName: user.displayName});
+            let updatedPost = response.data.post;
+            console.log(updatedPost);
+            post = updatedPost;
+            setPosts((prevPosts) =>
+                prevPosts.map((post) =>
+                    post._id === updatedPost._id ? updatedPost : post
+                )
+            );
+            // Decrease reputation
+            response = await axios.put(`http://localhost:8000/phreddit/user/${post.postedBy}/decreaseReputation`);
+            setPosts((prevPosts) =>
+                prevPosts.map((post) =>
+                    post._id === updatedPost._id ? updatedPost : post
+                )
+            );
+            // If the post is in the upvote array already remove it
+            if (post.upvoters.includes(user.displayName)){
+                console.log("Working");
+                
+                response = await axios.put(`http://localhost:8000/phreddit/post/${post._id}/removeUpvoter`, {displayName: user.displayName});
+                updatedPost = response.data.post;
+                post = updatedPost;
+                console.log(updatedPost);
+                
+                setPosts((prevPosts) =>
+                    prevPosts.map((post) =>
+                        post._id === updatedPost._id ? updatedPost : post
+                    )
+                );
+            }
         }
         else{
             alert("Reputation is too low")
         }
+        console.log("Upvoters: ", post.upvoters);
+        console.log("Downvoters: ", post.downvoters);   
         
     }
 

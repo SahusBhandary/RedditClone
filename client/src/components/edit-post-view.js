@@ -98,9 +98,17 @@ export default function EditPost(props) {
 
     const UpdatePostIDs = async (prevCommunityID, communityID, postID) => {
         /* Remove post ID from previous community */
-        const removePostID = await axios.put(`http://localhost:8000/phreddit/community/${prevCommunityID}/removePostID`, {
+        let updatedRemovedCommunity = await axios.put(`http://localhost:8000/phreddit/community/${prevCommunityID}/removePostID`, {
             postID: postID,
         });
+        updatedRemovedCommunity = updatedRemovedCommunity.data
+        setCommunities((prevCommunities) => {
+            const updatedCommunities = prevCommunities.map((community) =>
+                community._id === updatedRemovedCommunity._id ? updatedRemovedCommunity : community
+            );
+            return updatedCommunities;
+        }); 
+        
         
         /* Add post ID to the new community */
         const response = await axios.put(`http://localhost:8000/phreddit/community/${communityID}/addPostID`, {
@@ -109,6 +117,8 @@ export default function EditPost(props) {
 
 
         const updatedCommunity = response.data;
+        console.log(updatedCommunity);
+        
 
         /* Update the community state in the front end */
         setCommunities((prevCommunities) => {

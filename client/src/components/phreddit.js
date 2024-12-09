@@ -94,6 +94,8 @@ export default function Phreddit(props) {
     return <div>Loading...</div>; 
   }
 
+console.log("Posts: ", posts);
+
   
   
 function findComment(commentID){
@@ -187,16 +189,25 @@ const deleteCommentsWithPost = async (tempPost) => {
       threadedComments = threadedComments.filter((comment) => comment !== null);
       threadedComments.map((comment) => commentList.push(comment._id));             
   }
+  console.log("Comment List from delete comments with post: ", commentList);
+  let deletedCommentIDs = commentList.map((comment) => comment)
   for (let i = 0; i < commentList.length; i++){
-      const response = axios.delete(`http://localhost:8000/phreddit/comment/${commentList[i]}`);
+      console.log("Comment ID: ", commentList[i]);
+
+      const response = await axios.delete(`http://localhost:8000/phreddit/comment/${commentList[i]}`);
+      console.log("Response: ", response);
+      
       setComments((prevComments) => 
           prevComments.filter((comment) => comment._id != commentList[i])
       )
   }
-  const response = axios.delete(`http://localhost:8000/phreddit/post/${tempPost._id}`)
-  setPosts((prevPosts) => 
-      prevPosts.filter((post) => post._id !== tempPost._id)
-  );
+  return deletedCommentIDs;
+  // const response = await axios.delete(`http://localhost:8000/phreddit/post/${tempPost._id}`)
+  // console.log("response:", response);
+  
+  // setPosts((prevPosts) => 
+  //     prevPosts.filter((post) => post._id !== tempPost._id)
+  // );
 }
 
 function GetCommunityFromPost(post){        
@@ -221,6 +232,8 @@ const onDeletePost = async (tempPost) => {
       threadedComments = threadedComments.filter((comment) => comment !== null);
       threadedComments.map((comment) => commentList.push(comment._id));             
   }
+  console.log("Comment List: ", commentList);
+  
   for (let i = 0; i < commentList.length; i++){
       const response = axios.delete(`http://localhost:8000/phreddit/comment/${commentList[i]}`);
       setComments((prevComments) => 
@@ -231,6 +244,8 @@ const onDeletePost = async (tempPost) => {
   setPosts((prevPosts) => 
       prevPosts.filter((post) => post._id !== tempPost._id)
   );
+
+  const commentListIDs = commentList.map((comment) => comment._id);
 
 
   let postCommunity = GetCommunityFromPost(tempPost)
@@ -245,6 +260,8 @@ const onDeletePost = async (tempPost) => {
       );
       return updatedCommunities;
   });    
+
+  return commentListIDs;
 }
 
 
@@ -514,6 +531,8 @@ if (logOutState){
         deleteCommentsWithPost = {deleteCommentsWithPost}
         GetPostFromPostID = {GetPostFromPostID}
         onDeletePost = {onDeletePost}
+        setUsers = {setUsers}
+        setComments = {setComments}
        />}
        {editPostState && <EditPost 
         tempPost = {tempPost}

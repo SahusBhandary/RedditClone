@@ -153,7 +153,8 @@ async function initializeDB() {
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,
-        votedBy: []
+        upvoters: [],
+        downvoters: [],
     };
     let commentRef3 = await createComment(comment3);
 
@@ -164,7 +165,8 @@ async function initializeDB() {
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,
-        votedBy: []
+        upvoters: [],
+        downvoters: [],
     };
     let commentRef2 = await createComment(comment2);
 
@@ -175,7 +177,8 @@ async function initializeDB() {
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,
-        votedBy: []
+        upvoters: [],
+        downvoters: [],
     };
     let commentRef1 = await createComment(comment1);
 
@@ -190,7 +193,8 @@ async function initializeDB() {
         views: 14,
         upvoteCount: 0,
         downvoteCount: 0,
-        votedBy: []
+        upvoters: [],
+        downvoters: [],
     };
     const post2 = { // post 2
         title: "A hearing date for Drake’s petition against UMG & Spotify over Not Like Us is set.",
@@ -202,7 +206,8 @@ async function initializeDB() {
         views: 1023,
         upvoteCount: 0,
         downvoteCount: 0,
-        votedBy: []
+        upvoters: [],
+        downvoters: [],
     };
     let postRef1 = await createPost(post1);
     let postRef2 = await createPost(post2);
@@ -216,7 +221,7 @@ async function initializeDB() {
         startDate: new Date('August 10, 2014 04:18:00'),
         members: ['rollo', 'shemp', 'catlady13', 'astyanax', 'trucknutz69'],
         memberCount: 4,
-        createdBy: "Sahus"
+        createdBy: "Sahus",
     };
     const community2 = { // community object 2
         name: 'Espresso',
@@ -225,7 +230,7 @@ async function initializeDB() {
         startDate: new Date('May 4, 2017 08:32:00'),
         members: ['MarcoArelius', 'astyanax', 'outtheretruth47', 'bigfeet'],
         memberCount: 4,
-        createdBy: "Jane"
+        createdBy: "Jane",
     };
     let communityRef1 = await createCommunity(community1);
     let communityRef2 = await createCommunity(community2);

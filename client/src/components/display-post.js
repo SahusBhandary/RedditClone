@@ -73,6 +73,7 @@ export function DisplayPosts(props){
                 incrementUpvoteCount = {incrementUpvoteCount}
                 incrementDownvoteCount = {incrementDownvoteCount}
                 user={user}
+                setPosts = {setPosts}
               />
           ))}
       </div>

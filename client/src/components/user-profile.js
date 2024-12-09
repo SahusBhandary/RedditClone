@@ -123,7 +123,6 @@ export function DisplayCommentList(props){
             res.push(null);
             return;
           }
-          console.log("comment list [i]: ", commentList);
           for (let i = 0; i < commentList.length; i++){
             res.push(findComment(commentList[i]));
             
@@ -136,16 +135,10 @@ export function DisplayCommentList(props){
     }
     
     const GetPostFromComment = (comment) => {
-        console.log(comment);
-        console.log(posts);
         
         for (let i = 0; i < posts.length; i++) {
             for (let j = 0; j < posts[i].commentIDs.length; j++){    
-                console.log(findComment(posts[i].commentIDs[j]));
-                
-                let commentList = BuildThreadedList(findComment(posts[i].commentIDs[j]).commentIDs).filter((comment) => comment != null);
-                console.log(commentList);
-                
+                let commentList = BuildThreadedList(findComment(posts[i].commentIDs[j]).commentIDs).filter((comment) => comment != null);           
                 commentList = commentList.map((comment) => comment._id)
                 if (commentList.includes(comment._id) || posts[i].commentIDs[j] === comment._id){
                     return posts[i];
@@ -214,29 +207,142 @@ export function DisplayCommunityList(props) {
 
 export function DisplayUserList(props){
     const {users, setUser, tempUser, setTempUser, getCommunitiesFromUser, onDeleteCommunity, onDeletePost,
-        getPostsFromUser
+        getPostsFromUser, getCommentsFromUser, posts, setPosts, setUsers, setComments, GetPostFromComment
     } = props;
-    console.log("users: ", users);
 
     const userOnClick = (user) => {
         setTempUser(user)
     }
 
+    const onDeleteUserClick = async (user) => {
+        try {
+            // Get user's communities
+            let userCommunities = getCommunitiesFromUser(user.displayName);
+            
+            let allDeletedPostIDs = [];
+            let allDeletedCommentIDs = [];
+            let updatedPosts = []; // Temporary array for updated posts
     
+            // Delete communities and collect deleted post/comment IDs
+            for (let i = 0; i < userCommunities.length; i++) {
+                let deletedPostsAndComments = await onDeleteCommunity(userCommunities[i]);
+                allDeletedPostIDs = [...allDeletedPostIDs, ...deletedPostsAndComments[0]];
+                allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedPostsAndComments[1]];
+            }
+    
+            // Delete user's posts
+            const userPosts = getPostsFromUser(user.displayName).filter(
+                (post) => !allDeletedPostIDs.includes(post._id)
+            );
+    
+            for (let i = 0; i < userPosts.length; i++) {
+                let deletedCommentIDs = await onDeletePost(userPosts[i]);
+                allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedCommentIDs];
+            }
+    
+            // Delete user's comments and update posts
+            const userComments = getCommentsFromUser(user.displayName).filter(
+                (comment) => !allDeletedCommentIDs.includes(comment._id)
+            );
+    
+            for (let i = 0; i < userComments.length; i++) {
+                let deletedComment = await axios.delete(
+                    `http://localhost:8000/phreddit/comment/${userComments[i]._id}`
+                );
+                deletedComment = deletedComment.data.comment;
+    
+                let commentedPost = GetPostFromComment(deletedComment);
+    
+                let response = await axios.put(
+                    `http://localhost:8000/phreddit/post/${commentedPost._id}/removeCommentFromPost`,
+                    { commentId: deletedComment._id }
+                );
+    
+                const updatedPost = response.data.post;
+                updatedPosts.push(updatedPost); // Add updated post to the array
+                allDeletedCommentIDs.push(deletedComment._id);
+            }
+    
+            // Batch update the posts state
+            setPosts((prevPosts) =>
+                prevPosts.map((post) =>
+                    updatedPosts.find((updatedPost) => updatedPost._id === post._id) || post
+                )
+            );
+    
+            // Update comments state
+            setComments((prevComments) =>
+                prevComments.filter((comment) => !allDeletedCommentIDs.includes(comment._id))
+            );
+    
+            // Delete the user
+            const response = await axios.delete(`http://localhost:8000/phreddit/user/${user._id}`);
+            const deletedUser = response.data.user;
+    
+            // Update users state
+            setUsers((prevUsers) => prevUsers.filter((u) => u._id !== deletedUser._id));
+    
+            console.log("User and associated data deleted successfully");
+        } catch (error) {
+            console.error("Error deleting user and their data:", error);
+        }
+    };
+    
+    
+    // const onDeleteUserClick = async (user) => {
+    //     let userCommunities = getCommunitiesFromUser(user.displayName);
+        
+    //     let allDeletedPostIDs = [];
+    //     let allDeletedCommentIDs = [];
+    //     for (let i = 0; i < userCommunities.length; i++){
+    //         let deletedPostsAndComments = await onDeleteCommunity(userCommunities[i]);
+            
+    //         allDeletedPostIDs = [...allDeletedPostIDs, ...deletedPostsAndComments[0]];
+    //         allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedPostsAndComments[1]]
+            
+    //     }
+    //     const userPosts = getPostsFromUser(user.displayName).filter(
+    //         (post) => !allDeletedPostIDs.includes(post._id) // Exclude already deleted posts
+    //     );
+        
+    //     for (let i = 0; i < userPosts.length; i++){
+    //         let deletedCommentIDs = await onDeletePost(userPosts[i]);
+    //         allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedCommentIDs]
+    //     }
+        
 
-    const onDeleteUserClick = (user) => {
-        let userCommunities = getCommunitiesFromUser(user.displayName);
-        for (let i = 0; i < userCommunities.length; i++){
-            onDeleteCommunity(userCommunities[i])
-        }
-        let userPosts = getPostsFromUser(user.displayName);
-        console.log("User Posts: ", userPosts);
+    //     const userComments = getCommentsFromUser(user.displayName).filter(
+    //         (comment) => !allDeletedCommentIDs.includes(comment._id)
+    //     )
+    //     let deletedPostIDs = []
+    //     for (let i = 0; i < userComments.length; i++){
+    //         let deletedComment = await axios.delete(`http://localhost:8000/phreddit/comment/${userComments[i]._id}`);
+    //         deletedComment = deletedComment.data.comment
+    //         let commentedPost = GetPostFromComment(deletedComment)
+            
+    //         let response = await axios.put(`http://localhost:8000/phreddit/post/${commentedPost._id}/removeCommentFromPost`, {commentId: deletedComment._id})
+    //         const updatedPost = response.data.post;
+    //         console.log("Updated Post: ", updatedPost);
+            
+    //         setPosts((prevPosts) =>
+    //             prevPosts.map((post) =>
+    //                 post._id === updatedPost._id ? updatedPost : post
+    //             )
+    //         );
+    //         deletedPostIDs.push(updatedPost._id)
+            
+    //         allDeletedCommentIDs.push(deletedComment._id)
+    //     }
+    
+    //     setComments((prevComments) => prevComments.filter((comment) => !allDeletedCommentIDs.includes(comment._id)))
         
-        for (let i = 0; i < userPosts.length; i++){
-            onDeletePost(userPosts[i])
-        }
-        
-    }
+    //     const response = await axios.delete(`http://localhost:8000/phreddit/user/${user._id}`);
+    //     const deletedUser = response.data.user;
+
+    //     setUsers((prevUsers) => 
+    //         prevUsers.filter((user) => user._id !== deletedUser._id)
+    //     )
+    // }
     
     return (
         <div>
@@ -264,7 +370,8 @@ export default function DisplayUserProfile(props){
         comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, setUserProfileState, 
         setCreateCommunityButtonState, setHomeButtonState, setEditPostState,
         setTempPost, setEditCommunityState, setTempCommunity, setTempComment, setEditCommentState, postArray, users,
-        setUser, tempUser, setTempUser, setCommunities, deleteCommentsWithPost, GetPostFromPostID, onDeletePost
+        setUser, tempUser, setTempUser, setCommunities, deleteCommentsWithPost, GetPostFromPostID, onDeletePost, setUsers,
+        setComments
     } = props;
     const memberSince = new Date(user.createdAt).toString();
     const [communityOnClickState, setCommunityOnClickState] = useState(false);
@@ -276,30 +383,90 @@ export default function DisplayUserProfile(props){
         setTempUser(user);
     }, [])
 
+    // const onDeleteCommunity = async (community) => {
+    //     const postIDsToDelete = [...community.postIDs];
+    //     try {
+    //         const deletedPostIDs = [];
     
+    //         // Delete all posts and their associated comments
+    //         for (let i = 0; i < postIDsToDelete.length; i++) {  
+    //             await deleteCommentsWithPost(GetPostFromPostID(postIDsToDelete[i])); 
+                
+    //             console.log("Post Id: ", postIDsToDelete[i]);
+    
+    //             const response = await axios.delete(`http://localhost:8000/phreddit/post/${postIDsToDelete[i]}`);
+    //             console.log("response: ", response.data.post);
+    
+    //             const deletedPost = response.data.post;
+    //             deletedPostIDs.push(deletedPost._id);
+    //         }
+    
+    //         // Batch update posts state after the loop
+    //         setPosts((prevPosts) => 
+    //             prevPosts.filter((post) => !deletedPostIDs.includes(post._id))
+    //         );
+    
+    //         console.log("Posts updated after deletion:", posts);
+    
+    //         // Delete the community
+    //         await axios.delete(`http://localhost:8000/phreddit/community/${community._id}`);
+    
+    //         // Update communities state
+    //         setCommunities((prevCommunities) =>
+    //             prevCommunities.filter((c) => c._id !== community._id)
+    //         );
+    
+    //         // Update the UI states
+    //         setUserProfileState(true);
+    //         setEditCommunityState(false);
+    //     } catch (error) {
+    //         console.error("Error deleting community or its posts:", error);
+    //     }
+    // };
+    
+    const GetPostFromComment = (comment) => {
 
+        for (let i = 0; i < posts.length; i++) {
+            for (let j = 0; j < posts[i].commentIDs.length; j++){    
+                let commentList = BuildThreadedList(findComment(posts[i].commentIDs[j]).commentIDs).filter((comment) => comment != null);
+                commentList = commentList.map((comment) => comment._id)
+                if (commentList.includes(comment._id) || posts[i].commentIDs[j] === comment._id){
+                    return posts[i];
+                }
+            }   
+            
+        }
+        return null;
+    }
+    
     const onDeleteCommunity = async (community) => {
         const postIDsToDelete = [...community.postIDs];
+        const deletedPostIDs = [];
     
         try {
             // Delete all posts and their associated comments
-            for (let i = 0; i < postIDsToDelete.length; i++) {        
-                await axios.delete(`http://localhost:8000/phreddit/post/${postIDsToDelete[i]}`);
-                deleteCommentsWithPost(GetPostFromPostID(postIDsToDelete[i]));
+            let allDeletedCommentIDs = []
+            for (let i = 0; i < postIDsToDelete.length; i++) {  
+
+                let deletedCommentIDs = await deleteCommentsWithPost(GetPostFromPostID(postIDsToDelete[i]));
+                
+                allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedCommentIDs] 
+                      
+                const response = await axios.delete(`http://localhost:8000/phreddit/post/${postIDsToDelete[i]}`);
+                // console.log("response: ", response.data.post);
+                const deletedPost = response.data.post;
+                deletedPostIDs.push(deletedPost._id);
+                
+                // setPosts((prevPosts) => 
+                //     prevPosts.filter((post) => post._id !== deletedPost._id)
+                // );      
             }
-    
-            // Update posts state once after deleting
-            setPosts((prevPosts) => {
-                console.log("Previous posts:", prevPosts);
-                console.log("Post IDs to delete:", postIDsToDelete);
-            
-                const filteredPosts = prevPosts.filter((post) => !postIDsToDelete.includes(String(post._id)));
-                console.log("Filtered posts (remaining):", filteredPosts);
-            
-                return filteredPosts;
-            });
-            
-    
+
+            // setPosts((prevPosts) =>
+            //     prevPosts.filter((post) => !deletedPostIDs.includes(post._id))
+            // );
+            let deletedPostsAndComments = [deletedPostIDs, allDeletedCommentIDs]
+
             // Delete the community
             await axios.delete(`http://localhost:8000/phreddit/community/${community._id}`);
     
@@ -307,10 +474,7 @@ export default function DisplayUserProfile(props){
             setCommunities((prevCommunities) =>
                 prevCommunities.filter((c) => c._id !== community._id)
             );
-    
-            // Update the UI states
-            setUserProfileState(true);
-            setEditCommunityState(false);
+            return deletedPostsAndComments;
         } catch (error) {
             console.error("Error deleting community or its posts:", error);
         }
@@ -344,7 +508,6 @@ export default function DisplayUserProfile(props){
 
     function findComment(commentID){
         const commentArray = comments;
-        console.log("Comment Array: ", commentArray);
         
         for (let i = 0; i < commentArray.length; i++){
           if (commentArray[i]._id == commentID){
@@ -407,8 +570,6 @@ export default function DisplayUserProfile(props){
     }
 
     const userButtonOnClick = () => {
-        console.log("clicked");
-        
         setUserButtonOnClickState(true);
         setPostOnClickState(false);
         setCommunityOnClickState(false);
@@ -484,6 +645,12 @@ export default function DisplayUserProfile(props){
                     onDeleteCommunity = {onDeleteCommunity}
                     onDeletePost = {onDeletePost}
                     getPostsFromUser = {getPostsFromUser}
+                    getCommentsFromUser = {getCommentsFromUser}
+                    posts = {posts}
+                    setPosts = {setPosts}
+                    setUsers = {setUsers}
+                    setComments = {setComments}
+                    GetPostFromComment = {GetPostFromComment}
                 />}
             </div>
         </div>

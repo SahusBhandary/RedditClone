@@ -12,6 +12,7 @@ const PostSchema = new mongoose.Schema({
     views: {type: Number, required: true, default: 0},
     upvoteCount: {type: Number, required: true, default: 0},
     downvoteCount: {type: Number, required: true, default: 0},
-    votedBy: [{type: String, required: true}]
+    upvoters: [{type: String, required: true}],
+    downvoters: [{type: String, required: true}],
 });
 module.exports = mongoose.model('Post', PostSchema);
