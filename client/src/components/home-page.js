@@ -18,7 +18,7 @@ export default function DisplayHomepage(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, posts,
         comments, linkFlairs, communities, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState,
-        subscribedPosts, otherPosts, guestUserState, setUsers
+        subscribedPosts, otherPosts, guestUserState, setUsers, otherPostArray, setOtherPostArray
     
     } = props;
 
@@ -110,6 +110,7 @@ export default function DisplayHomepage(props){
     return(
         <div className = "homePage" style = {{width: "100%"}}>
             <div style ={{borderBottom:"1px solid black"}}>
+                {guestUserState ? 
                 <div style={{display:"flex", justifyContent:"space-between"}}>
                     <div style = {{margin: "5px 0px 0px 5px"}}> All Posts </div>
                     <div className = "buttonDiv" style = {{width: "190px", margin: "5px 5px 0px 0px"}}>
@@ -117,13 +118,24 @@ export default function DisplayHomepage(props){
                         <button onClick={handleOldestButtonView}>Oldest</button>
                         <button onClick={handleActiveButtonView}>Active</button>
                     </div>
-                </div>
+                </div> : ""}
+                
                 <div style = {{margin: "5px 0px 5px 5px"}}>{posts.length + " Post(s)"}</div>
             </div>
             <div>
                 
                 <div style={{borderBottom: "1px solid black"}}>
-                    {guestUserState == false ? <div style = {{margin: "5px"}}>Subscribed Posts</div> : ""}
+                    <div>
+                    {guestUserState == false ? 
+                    <div style={{display:"flex", justifyContent:"space-between"}}>
+                        <div style = {{margin: "5px"}}>Subscribed Posts</div>
+                        <div className = "buttonDiv" style = {{width: "190px", margin: "5px 5px 0px 0px"}}>
+                            <button onClick={handleNewestButtonView}>Newest</button>
+                            <button onClick={handleOldestButtonView}>Oldest</button>
+                            <button onClick={handleActiveButtonView}>Active</button>
+                        </div>
+                    </div> : ""}
+                    </div>
                     {guestUserState == false ? newestPostState && <DisplayPosts 
                         handleSearchBarOnEnter = {handleSearchBarOnEnter}
                         setCreatePostState = {setCreatePostState}
@@ -192,7 +204,15 @@ export default function DisplayHomepage(props){
                     /> : ""}
                 </div>
                 <div>
-                    {guestUserState == false ? <div style = {{margin: "5px"}}>Other Posts</div> : ""}
+                    {guestUserState == false ? 
+                    <div style={{display:"flex", justifyContent:"space-between"}}>
+                        <div style = {{margin: "5px"}}>Other Posts</div>
+                        <div className = "buttonDiv" style = {{width: "190px", margin: "5px 5px 0px 0px"}}>
+                            <button onClick={handleNewestButtonView}>Newest</button>
+                            <button onClick={handleOldestButtonView}>Oldest</button>
+                            <button onClick={handleActiveButtonView}>Active</button>
+                        </div>
+                    </div> : ""}
                     {newestPostState && <DisplayPosts 
                         handleSearchBarOnEnter = {handleSearchBarOnEnter}
                         setCreatePostState = {setCreatePostState}

@@ -83,6 +83,12 @@ export default function DisplayBanner(props) {
     }
 
     const searchBarRef = useRef(null);
+
+    const logoutOnClick = async () => {
+        // setCancelRequestState(true)
+        const resposne = await axios.post("http://localhost:8000/phreddit/logout")
+        setLogOutState(true);
+    }
     
     const searchBarOnEnter = () => {
         const searchTerm = searchBarRef.current.value;
@@ -116,12 +122,8 @@ export default function DisplayBanner(props) {
         setCreateCommunityButtonState(false);
         setHomeButtonState(true);
         setCreatePostButtonState(false);
-        if(homePageState == false){
-            setHomePageState(true);
-        }
-        if (guestUserState == true){
-            setLogOutState(true);
-        }
+        setHomePageState(true);
+        setLogOutState(true);
         handleSearchBarOnEnter(false);
         setCreatePostState(false);
         setCreateCommunity(false);
@@ -133,58 +135,50 @@ export default function DisplayBanner(props) {
         setEditCommentState(false);
         setEditCommunityState(false);
         setEditPostState(false);
+        logoutOnClick()
     }
 
     const createPostOnClick = () => {
-        if (guestUserState == false){
-            setCommunityNameLinkState(false);
-            setCreateCommunityButtonState(false);
-            setHomeButtonState(false);
-            setCreatePostButtonState(true);
-            setHomePageState(false);
-            handleSearchBarOnEnter(false);
-            setCreatePostState(true);
-            setCreateCommunity(false);
-            setCommunityViewState(false);
-            setPostPageView(false);
-            setAddCommentViewState(false);
-            setCommunityName(true);
-            setUserProfileState(false);
-            setEditCommentState(false);
-            setEditCommunityState(false);
-            setEditPostState(false);
-        }
-        
+        setCommunityNameLinkState(false);
+        setCreateCommunityButtonState(false);
+        setHomeButtonState(false);
+        setCreatePostButtonState(true);
+        setHomePageState(false);
+        handleSearchBarOnEnter(false);
+        setCreatePostState(true);
+        setCreateCommunity(false);
+        setCommunityViewState(false);
+        setPostPageView(false);
+        setAddCommentViewState(false);
+        setCommunityName(true);
+        setUserProfileState(false);
+        setEditCommentState(false);
+        setEditCommunityState(false);
+        setEditPostState(false);
     }
-    const logoutOnClick = async () => {
-        // setCancelRequestState(true)
-        const resposne = await axios.post("http://localhost:8000/phreddit/logout")
-        setLogOutState(true);
-    }
+    
 
     const [createPostHoverState, setCreatePostHoverState] = useState(false);
 
     const userProfileButtonText = guestUserState ? "Guest" : user.displayName;
 
     const userProfileOnClick = () => {
-        if (guestUserState == false){
-            setCommunityNameLinkState(false);
-            setCreateCommunityButtonState(false);
-            setHomeButtonState(false);
-            setCreatePostButtonState(false);
-            setHomePageState(false);
-            handleSearchBarOnEnter(false);
-            setCreatePostState(false);
-            setCreateCommunity(false);
-            setCommunityViewState(false);
-            setPostPageView(false);
-            setAddCommentViewState(false);
-            setCommunityName(false);
-            setUserProfileState(true);
-            setEditCommentState(false);
-            setEditCommunityState(false);
-            setEditPostState(false);
-        }
+        setCommunityNameLinkState(false);
+        setCreateCommunityButtonState(false);
+        setHomeButtonState(false);
+        setCreatePostButtonState(false);
+        setHomePageState(false);
+        handleSearchBarOnEnter(false);
+        setCreatePostState(false);
+        setCreateCommunity(false);
+        setCommunityViewState(false);
+        setPostPageView(false);
+        setAddCommentViewState(false);
+        setCommunityName(false);
+        setUserProfileState(true);
+        setEditCommentState(false);
+        setEditCommunityState(false);
+        setEditPostState(false);
     }
 
     return (
@@ -192,8 +186,8 @@ export default function DisplayBanner(props) {
             <div id = "logo" onClick = {homeButtonOnClick}> Phreddit </div>
             <input id = "searchBar" type = "text" placeholder = "Search Phreddit..." ref={searchBarRef} onKeyDown = {e => e.key === 'Enter' ? searchBarOnEnter() : ""}/>
             <div style={{display: "flex", gap: "5px"}}>
-                <button id = "createPostButton" style={{backgroundColor: guestUserState ? "darkgray" : ""}}onClick={userProfileOnClick}>{userProfileButtonText}</button>
-                <button id = "createPostButton" onClick = {createPostOnClick} style = {{backgroundColor: createPostHoverState || createPostButtonState ? "#ff4500" : "#e5ebee", backgroundColor: guestUserState ? "darkgray" : ""}} onMouseEnter={() => setCreatePostHoverState(true)} onMouseLeave={() => setCreatePostHoverState(false)}> Create Post </button>
+                <button id = "createPostButton" style={{backgroundColor: guestUserState ? "darkgray" : ""}}onClick={userProfileOnClick} disabled={guestUserState}>{userProfileButtonText}</button>
+                <button id = "createPostButton" onClick = {createPostOnClick} style = {{backgroundColor: createPostHoverState || createPostButtonState ? "#ff4500" : "#e5ebee", backgroundColor: guestUserState ? "darkgray" : ""}} onMouseEnter={() => setCreatePostHoverState(true)} onMouseLeave={() => setCreatePostHoverState(false)} disabled={guestUserState}> Create Post </button>
                 <button id = "createPostButton" onClick={logoutOnClick}>Logout</button>
             </div>
         </div>

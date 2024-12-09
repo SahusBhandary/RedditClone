@@ -3,6 +3,7 @@
 // This is where you should start writing server-side code for this application.
 const express = require('express');
 const app = express();
+const PORT = 8000;
 const cors = require('cors'); 
 const router = express.Router();
 const bcrypt = require('bcrypt');
@@ -777,8 +778,12 @@ app.delete('/phreddit/user/:id', async(req, res) => {
     }
 })
 
-app.get("/", function (req, res) {
-    res.send("Hello Phreddit!");
-});
+// app.get("/", function (req, res) {
+//     res.send("Hello Phreddit!");
+// });
 
-app.listen(8000, () => {console.log("Server listening on port 8000...");});
+if(require.main === module) {
+    app.listen(PORT, () =>{
+        console.log(`Server is running on port ${PORT}`);
+    });
+}

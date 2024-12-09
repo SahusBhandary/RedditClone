@@ -40,7 +40,19 @@
     ]
   },
   "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@babel/preset-react": "^7.26.3",
+    "babel-jest": "^29.7.0",
     "jest": "^27.5.1",
     "supertest": "^7.0.0"
+  },
+  "jest": {
+    "transformIgnorePatterns": [
+      "node_modules/(?!axios)"
+    ],
+    "transform": {
+      "^.+\\.[tj]sx?$": "babel-jest"
+    }
   }
 }

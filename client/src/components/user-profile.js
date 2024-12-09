@@ -229,11 +229,16 @@ export function DisplayUserList(props){
                 allDeletedPostIDs = [...allDeletedPostIDs, ...deletedPostsAndComments[0]];
                 allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedPostsAndComments[1]];
             }
+
+            console.log("all deleted post ids: ", allDeletedPostIDs);
+            
     
             // Delete user's posts
             const userPosts = getPostsFromUser(user.displayName).filter(
                 (post) => !allDeletedPostIDs.includes(post._id)
             );
+            console.log("user posts: ", userPosts);
+            
     
             for (let i = 0; i < userPosts.length; i++) {
                 let deletedCommentIDs = await onDeletePost(userPosts[i]);
@@ -269,6 +274,9 @@ export function DisplayUserList(props){
                     updatedPosts.find((updatedPost) => updatedPost._id === post._id) || post
                 )
             );
+
+            console.log("All deleted Comment IDs: ", allDeletedCommentIDs);
+            
     
             // Update comments state
             setComments((prevComments) =>
@@ -281,8 +289,7 @@ export function DisplayUserList(props){
     
             // Update users state
             setUsers((prevUsers) => prevUsers.filter((u) => u._id !== deletedUser._id));
-    
-            console.log("User and associated data deleted successfully");
+
         } catch (error) {
             console.error("Error deleting user and their data:", error);
         }
@@ -410,6 +417,13 @@ export default function DisplayUserProfile(props){
                 //     prevPosts.filter((post) => post._id !== deletedPost._id)
                 // );      
             }
+
+            console.log("Deleted Post IDs: ", deletedPostIDs);
+            
+
+            setPosts((prevPosts) => 
+                prevPosts.filter((post)=> !deletedPostIDs.includes(post._id))
+            )
 
             // setPosts((prevPosts) =>
             //     prevPosts.filter((post) => !deletedPostIDs.includes(post._id))

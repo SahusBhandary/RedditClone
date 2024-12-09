@@ -56,6 +56,7 @@ export default function Phreddit(props) {
   const [editCommentState, setEditCommentState] = useState(false);
   const [joinedCommunityState, setJoinedCommunityState] = useState(false);
   const [tempUser, setTempUser] = useState(false);
+  const [otherPostArray, setOtherPostArray] = useState([]);
   
   useEffect(() => {
     const fetchData = async () => {
@@ -93,8 +94,6 @@ export default function Phreddit(props) {
   if (isLoading ) {
     return <div>Loading...</div>; 
   }
-
-console.log("Posts: ", posts);
 
   
   
@@ -189,25 +188,14 @@ const deleteCommentsWithPost = async (tempPost) => {
       threadedComments = threadedComments.filter((comment) => comment !== null);
       threadedComments.map((comment) => commentList.push(comment._id));             
   }
-  console.log("Comment List from delete comments with post: ", commentList);
   let deletedCommentIDs = commentList.map((comment) => comment)
   for (let i = 0; i < commentList.length; i++){
-      console.log("Comment ID: ", commentList[i]);
-
       const response = await axios.delete(`http://localhost:8000/phreddit/comment/${commentList[i]}`);
-      console.log("Response: ", response);
-      
       setComments((prevComments) => 
           prevComments.filter((comment) => comment._id != commentList[i])
       )
   }
   return deletedCommentIDs;
-  // const response = await axios.delete(`http://localhost:8000/phreddit/post/${tempPost._id}`)
-  // console.log("response:", response);
-  
-  // setPosts((prevPosts) => 
-  //     prevPosts.filter((post) => post._id !== tempPost._id)
-  // );
 }
 
 function GetCommunityFromPost(post){        
@@ -232,7 +220,6 @@ const onDeletePost = async (tempPost) => {
       threadedComments = threadedComments.filter((comment) => comment !== null);
       threadedComments.map((comment) => commentList.push(comment._id));             
   }
-  console.log("Comment List: ", commentList);
   
   for (let i = 0; i < commentList.length; i++){
       const response = axios.delete(`http://localhost:8000/phreddit/comment/${commentList[i]}`);
@@ -263,6 +250,11 @@ const onDeletePost = async (tempPost) => {
 
   return commentListIDs;
 }
+
+console.log("Comments: ", comments);
+console.log("Posts: ", posts);
+
+
 
 
 if (logOutState){
@@ -365,6 +357,8 @@ if (logOutState){
           otherPosts = {otherPosts}
           guestUserState = {guestUserState}
           setUsers = {setUsers}
+          otherPostArray = {otherPostArray}
+          setOtherPostArray = {setOtherPostArray}
         />}
         {createPostViewState && <CreatePost 
         setHomePageState={setHomePageState}

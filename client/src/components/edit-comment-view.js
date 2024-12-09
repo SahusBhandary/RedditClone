@@ -98,7 +98,7 @@ export default function EditComment(props){
 
         try {
             if(deletedList[0] != null){
-                let updatedComments = [...comments];
+                let updatedComments = [];
                 for (let i = deleteIds.length - 1; i >= 0; i--) {
                     for (let j = 0; j < comments.length; j++) {
                         console.log("Comments: ", comments[j]);
@@ -106,15 +106,17 @@ export default function EditComment(props){
                         
                         
                         if (comments[j].commentIDs.includes(deleteIds[i])) {
-                            await axios.put(
+                            const response = await axios.put(
                                 `http://localhost:8000/phreddit/comment/${comments[j]._id}/removeCommentID`,
                                 { commentID: deleteIds[i] }
                             );
+                            let deletedComment = response.data.comment;
+                            console.log("deleted comment: ", deletedComment);
+                            
+                            updatedComments.push(deletedComment._id)
 
-                            // Remove the comment from the temporary variable
-                            updatedComments = updatedComments.filter(
-                                (comment) => comment._id !== deleteIds[i]
-                            );
+                            setComments((prevComments) => prevComments.map((comment) => comment._id === deletedComment._id ? deletedComment : comment));
+                            
                         }
                     }
                 }
@@ -133,8 +135,10 @@ export default function EditComment(props){
                     );
                     return updatedPosts;
                 });  
+
                 
-                setComments(updatedComments);
+                
+                
             }
             // Update the state by filtering out deleted comments
             // Optionally, reset the editing state

@@ -44,25 +44,22 @@ export default function DisplayNavigationBar(props) {
         sortedArray = communities
     }
     const handleCreateCommunityButtonOnClick = () => {
-        if (guestUserState == false){
-            setCommunityNameLinkState(false);
-            setCreateCommunityButtonState(true);
-            setHomeButtonState(false);
-            setCreatePostButtonState(false);
-            setHomePageState(false);
-            handleSearchBarOnEnter(false);
-            setCreatePostState(false);
-            setCreateCommunity(true);
-            setPostPageView(false);
-            setCommunityViewState(false);
-            setAddCommentViewState(false);
-            setCommunityName(true);      
-            setUserProfileState(false); 
-            setEditCommentState(false);     
-            setEditCommunityState(false);
-            setEditPostState(false);
-        }
-
+        setCommunityNameLinkState(false);
+        setCreateCommunityButtonState(true);
+        setHomeButtonState(false);
+        setCreatePostButtonState(false);
+        setHomePageState(false);
+        handleSearchBarOnEnter(false);
+        setCreatePostState(false);
+        setCreateCommunity(true);
+        setPostPageView(false);
+        setCommunityViewState(false);
+        setAddCommentViewState(false);
+        setCommunityName(true);      
+        setUserProfileState(false); 
+        setEditCommentState(false);     
+        setEditCommunityState(false);
+        setEditPostState(false);
     };
     const handleCommunityNameOnClick = (communityName) => {
         setCommunityNameLinkState(true);
@@ -112,7 +109,7 @@ export default function DisplayNavigationBar(props) {
             <div style={{borderBottom:"1px solid black", marginTop:"10px", marginLeft:"-10px"}}></div>
             <div className = "communitySection">
                 <div style = {{fontWeight: "bold", fontSize: "22px", marginBottom: "10px"}}> Communities </div>
-                <button id = "createCommunityButton" onClick={handleCreateCommunityButtonOnClick} style = {{width: "170px", backgroundColor: createCommunityButtonState || createCommunityButtonHoverState ? "#ff4500" : "#e5ebee", backgroundColor: guestUserState ? "darkgray" : ""}} onMouseEnter={() => setCreateCommunityButtonHoverState(true)} onMouseLeave={() => setCreateCommunityButtonHoverState(false)}> Create Community </button>
+                <button id = "createCommunityButton" onClick={handleCreateCommunityButtonOnClick} style = {{width: "170px", backgroundColor: createCommunityButtonState || createCommunityButtonHoverState ? "#ff4500" : "#e5ebee", backgroundColor: guestUserState ? "darkgray" : ""}} onMouseEnter={() => setCreateCommunityButtonHoverState(true)} onMouseLeave={() => setCreateCommunityButtonHoverState(false)} disabled={guestUserState} > Create Community </button>
                 <DisplayCommunityList communityViewState={communityViewState} handleCommunityNameOnClick={handleCommunityNameOnClick} setCommunityNameLinkState={setCommunityNameLinkState} communityNameLinkState={communityNameLinkState} communities={sortedArray} user={user}/>
             </div>
         </div>
