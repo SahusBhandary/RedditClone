@@ -4,7 +4,8 @@ import axios from "axios";
 
 export default function Post(props){
     const {post, handlePostOnClick, displayCommunityName = true, posts, comments, linkFlairs, communities,
-        BuildThreadedList, threadedList, setThreadedList, incrementUpvoteCount, incrementDownvoteCount, user, setPosts
+        BuildThreadedList, threadedList, setThreadedList, incrementUpvoteCount, incrementDownvoteCount, user, setPosts,
+        setUsers
     } = props;
 
     const [commentCount, setCommentCount] = useState(0);
@@ -107,6 +108,8 @@ export default function Post(props){
                 )
             );
             response = await axios.put(`http://localhost:8000/phreddit/user/${post.postedBy}/increaseReputation`);
+            let updatedUser = response.data;
+            setUsers((prevUsers) => prevUsers.map((u) => u._id === updatedUser._id ? updatedUser : u));
             setPosts((prevPosts) =>
                 prevPosts.map((post) =>
                     post._id === updatedPost._id ? updatedPost : post
@@ -156,6 +159,9 @@ export default function Post(props){
             );
             // Decrease reputation
             response = await axios.put(`http://localhost:8000/phreddit/user/${post.postedBy}/decreaseReputation`);
+            let updatedUser = response.data;
+            setUsers((prevUsers) => prevUsers.map((u) => u._id === updatedUser._id ? updatedUser : u));
+
             setPosts((prevPosts) =>
                 prevPosts.map((post) =>
                     post._id === updatedPost._id ? updatedPost : post

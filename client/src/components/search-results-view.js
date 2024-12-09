@@ -18,7 +18,7 @@ export default function DisplaySearchView(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, searchResultValue,
         threadedList, setThreadedList, BuildThreadedList, communities, linkFlairs, posts, comments, setPosts, user, setUserProfileState,
-        subscribedPosts, guestUserState, otherPosts
+        subscribedPosts, guestUserState, otherPosts, setUsers
         
     } = props;
 
@@ -139,6 +139,7 @@ export default function DisplaySearchView(props){
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 /> : "" }
                 {guestUserState == false ? oldestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -158,6 +159,7 @@ export default function DisplaySearchView(props){
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 /> : "" }
                 {guestUserState == false ? activePostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -177,6 +179,7 @@ export default function DisplaySearchView(props){
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 /> : ""}
                 {guestUserState == false ? <div>Other Posts</div> : ""}
                 {newestPostState && <DisplayPosts 
@@ -199,6 +202,7 @@ export default function DisplaySearchView(props){
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 />}
                 {oldestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -220,6 +224,7 @@ export default function DisplaySearchView(props){
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 />}
                 {activePostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -241,6 +246,7 @@ export default function DisplaySearchView(props){
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 />}
             </div>
         </div>

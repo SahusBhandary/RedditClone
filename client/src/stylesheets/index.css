@@ -207,3 +207,27 @@ textarea {
   border-radius: 15px;
   cursor: pointer;
 }
+
+.communityListing {
+  padding: 2px 6px;
+  margin: 5px 5px 5px 0px;
+  background-color: rgb(229, 235, 238);
+  border-radius: 15px;
+  cursor: pointer;
+}
+
+.commentListing {
+  padding: 2px 6px;
+  margin: 5px 5px 5px 0px;
+  background-color: rgb(229, 235, 238);
+  border-radius: 15px;
+  cursor: pointer;
+}
+
+.userListing {
+  padding: 2px 6px;
+  margin: 5px 5px 5px 0px;
+  background-color: rgb(229, 235, 238);
+  border-radius: 15px;
+  cursor: pointer;
+}

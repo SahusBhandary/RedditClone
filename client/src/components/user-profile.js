@@ -152,15 +152,15 @@ export function DisplayCommentList(props){
     return (
         <div>
             {comments.map((comment, index) => (
-                <div className="comment" key={index} style={{border: "1px solid black", cursor: "pointer"}} onClick={() =>handleCommentOnClick(comment)}>
-                    <div>
+                <div className="commentListing" key={index} style={{border: "1px solid black", cursor: "pointer"}} onClick={() =>handleCommentOnClick(comment)}>
+                    <div style={{fontWeight: "bold"}}>
                         {GetPostFromComment(comment).title}
                     </div>
-                    <div>
+                    <div style={{fontSize: "12px"}}>
                         {comment.commentedBy + " · " + GetTimestamp(new Date(comment.commentedDate))}
                     </div>
                     <div>
-                        {(comment.content).substring(0,20)}
+                        {(comment.content).substring(0,20) + (comment.content.length > 20 ? "..." : "")}
                     </div>
                 </div>
             ))}
@@ -195,9 +195,9 @@ export function DisplayCommunityList(props) {
     /* Returns a list of all community names */
 
     return (
-        <div className = "communityList">
+        <div>
             {communityNames.map((name, index) => (
-               <div name = "communityItem" style = {{padding: "2px 6px", margin: "5px 5px 5px 0px", borderRadius: "15px", cursor: "pointer"}}key={index} onClick={() => handleCommunityNameOnClick(name)}>
+               <div className="communityListing" name = "communityItem" style = {{padding: "2px 6px", margin: "5px 5px 5px 0px", borderRadius: "15px", cursor: "pointer", border: "1px solid black"}}key={index} onClick={() => handleCommunityNameOnClick(name)}>
                     {name}
                </div>
             ))}
@@ -287,76 +287,25 @@ export function DisplayUserList(props){
             console.error("Error deleting user and their data:", error);
         }
     };
-    
-    
-    // const onDeleteUserClick = async (user) => {
-    //     let userCommunities = getCommunitiesFromUser(user.displayName);
-        
-    //     let allDeletedPostIDs = [];
-    //     let allDeletedCommentIDs = [];
-    //     for (let i = 0; i < userCommunities.length; i++){
-    //         let deletedPostsAndComments = await onDeleteCommunity(userCommunities[i]);
-            
-    //         allDeletedPostIDs = [...allDeletedPostIDs, ...deletedPostsAndComments[0]];
-    //         allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedPostsAndComments[1]]
-            
-    //     }
-    //     const userPosts = getPostsFromUser(user.displayName).filter(
-    //         (post) => !allDeletedPostIDs.includes(post._id) // Exclude already deleted posts
-    //     );
-        
-    //     for (let i = 0; i < userPosts.length; i++){
-    //         let deletedCommentIDs = await onDeletePost(userPosts[i]);
-    //         allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedCommentIDs]
-    //     }
-        
 
-    //     const userComments = getCommentsFromUser(user.displayName).filter(
-    //         (comment) => !allDeletedCommentIDs.includes(comment._id)
-    //     )
-    //     let deletedPostIDs = []
-    //     for (let i = 0; i < userComments.length; i++){
-    //         let deletedComment = await axios.delete(`http://localhost:8000/phreddit/comment/${userComments[i]._id}`);
-    //         deletedComment = deletedComment.data.comment
-    //         let commentedPost = GetPostFromComment(deletedComment)
-            
-    //         let response = await axios.put(`http://localhost:8000/phreddit/post/${commentedPost._id}/removeCommentFromPost`, {commentId: deletedComment._id})
-    //         const updatedPost = response.data.post;
-    //         console.log("Updated Post: ", updatedPost);
-            
-    //         setPosts((prevPosts) =>
-    //             prevPosts.map((post) =>
-    //                 post._id === updatedPost._id ? updatedPost : post
-    //             )
-    //         );
-    //         deletedPostIDs.push(updatedPost._id)
-            
-    //         allDeletedCommentIDs.push(deletedComment._id)
-    //     }
-    
-    //     setComments((prevComments) => prevComments.filter((comment) => !allDeletedCommentIDs.includes(comment._id)))
-        
-    //     const response = await axios.delete(`http://localhost:8000/phreddit/user/${user._id}`);
-    //     const deletedUser = response.data.user;
-
-    //     setUsers((prevUsers) => 
-    //         prevUsers.filter((user) => user._id !== deletedUser._id)
-    //     )
-    // }
     
     return (
         <div>
             {users.map((user, index) => (
-                <div style={{ display: "flex" }} key={index}>
+                <div className="userListing" style={{ display: "flex", flexDirection: "column", padding:"10px", border:"1px solid black"}} key={index}>
                     <div
                         style={{ cursor: "pointer" }}
                         onClick={() => userOnClick(user)}
                     >
-                        {user.displayName + " " + user.email + " " + user.reputation}
+                        <div>{"Username: " + user.displayName}</div>
+                        <div>{"Email: " + user.email}</div>
+                        <div>{"Repuation: "+ user.reputation}</div>
                     </div>
-                    {!user.isAdmin && (
-                        <button onClick={() => onDeleteUserClick(user)}>Delete User</button>
-                    )}
+                    <div display="flex">
+                        {!user.isAdmin && (
+                            <button className='userProfileButton' onClick={() => onDeleteUserClick(user)}>Delete User</button>
+                        )}
+                    </div>
                 </div>
             ))}
         </div>

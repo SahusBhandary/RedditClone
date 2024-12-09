@@ -18,7 +18,7 @@ export default function DisplayHomepage(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, posts,
         comments, linkFlairs, communities, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState,
-        subscribedPosts, otherPosts, guestUserState
+        subscribedPosts, otherPosts, guestUserState, setUsers
     
     } = props;
 
@@ -144,6 +144,7 @@ export default function DisplayHomepage(props){
                         setPosts = {setPosts}
                         user={user}
                         setUserProfileState = {setUserProfileState}
+                        setUsers = {setUsers}
                     /> : ""}
                     {guestUserState == false ? oldestPostState && <DisplayPosts 
                         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -165,6 +166,7 @@ export default function DisplayHomepage(props){
                         setPosts = {setPosts}
                         user={user}
                         setUserProfileState = {setUserProfileState}
+                        setUsers = {setUsers}
                     /> : ""}
                     {guestUserState == false ? activePostState && <DisplayPosts 
                         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -186,6 +188,7 @@ export default function DisplayHomepage(props){
                         setPosts = {setPosts}
                         user={user}
                         setUserProfileState = {setUserProfileState}
+                        setUsers = {setUsers}
                     /> : ""}
                 </div>
                 <div>
@@ -210,6 +213,7 @@ export default function DisplayHomepage(props){
                         setPosts = {setPosts}
                         user={user}
                         setUserProfileState = {setUserProfileState}
+                        setUsers = {setUsers}
                     />}
                     {oldestPostState && <DisplayPosts 
                         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -231,6 +235,7 @@ export default function DisplayHomepage(props){
                         setPosts = {setPosts}
                         user={user}
                         setUserProfileState = {setUserProfileState}
+                        setUsers = {setUsers}
                     />}
                     {activePostState && <DisplayPosts 
                         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -252,6 +257,7 @@ export default function DisplayHomepage(props){
                         setPosts = {setPosts}
                         user={user}
                         setUserProfileState = {setUserProfileState}
+                        setUsers = {setUsers}
                     />}
                 </div>
                 

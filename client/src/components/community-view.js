@@ -18,7 +18,7 @@ export default function DisplayCommunityView(props) {
   const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, setPostArray, communityName, setAddCommentViewState, displayCommunityName,
         BuildThreadedList, comments, posts, linkFlairs, communities, setPosts, user, setUserProfileState,
-        joinedCommunityState, setJoinedCommunityState, setCommunities, guestUserState
+        joinedCommunityState, setJoinedCommunityState, setCommunities, guestUserState, setUsers
     } = props;
     const communityArray = communities; 
     const community = communityArray.find((comm) => comm.name === communityName);
@@ -214,6 +214,7 @@ export default function DisplayCommunityView(props) {
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 />}
                 {oldestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -234,6 +235,7 @@ export default function DisplayCommunityView(props) {
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 />}
                 {activePostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -254,6 +256,7 @@ export default function DisplayCommunityView(props) {
                     setPosts = {setPosts}
                     user={user}
                     setUserProfileState = {setUserProfileState}
+                    setUsers = {setUsers}
                 />}
                 
             </div>
