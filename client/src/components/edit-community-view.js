@@ -72,10 +72,8 @@ export default function EditCommunity(props) {
             <div id="createCommunityHeading" >Edit Community</div>
             <input placeholder="Community Name *" ref={communityNameInput} style = {{padding: "5px", margin: "10px 0px 5px 0px"}} defaultValue={tempCommunity.name}></input>
             <input placeholder="Description * " ref={descriptionInput} style = {{padding: "5px", marginBottom: "5px"}} defaultValue={tempCommunity.description}></input>
-            <div>
-                <button onClick={onEngenderCommunityClick} style = {{margin: "5px"}}>Edit Community</button>
-                <button onClick={onDeleteCommunityClick} style = {{margin: "5px"}}>Delete Community</button>
-            </div>
+            <button onClick={onEngenderCommunityClick} style = {{margin: "10px 3px 10px 0px"}}>Edit Community</button>
+            <button onClick={onDeleteCommunityClick}> Delete Community</button>
         </div>
     );
 }

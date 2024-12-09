@@ -152,7 +152,7 @@ export function DisplayCommentList(props){
     return (
         <div>
             {comments.map((comment, index) => (
-                <div className="commentListing" key={index} style={{border: "1px solid black", cursor: "pointer"}} onClick={() =>handleCommentOnClick(comment)}>
+                <div className="commentListing" key={index} style={{border: "1px solid black", cursor: "pointer", padding: "6px 12px"}} onClick={() =>handleCommentOnClick(comment)}>
                     <div style={{fontWeight: "bold"}}>
                         {GetPostFromComment(comment).title}
                     </div>
@@ -303,7 +303,7 @@ export function DisplayUserList(props){
                     </div>
                     <div display="flex">
                         {!user.isAdmin && (
-                            <button className='userProfileButton' onClick={() => onDeleteUserClick(user)}>Delete User</button>
+                            <button className='userProfileButton' onClick={() => onDeleteUserClick(user)} style = {{border: "1px solid #6c6f70"}}>Delete User</button>
                         )}
                     </div>
                 </div>

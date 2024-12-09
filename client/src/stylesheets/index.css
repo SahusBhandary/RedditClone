@@ -122,7 +122,8 @@ textarea {
 #postCustomLinkFlair,
 #postContent,
 #postUsername, 
-#postSubmitButton {
+#postSubmitButton,
+#deletePostButton {
   background-color: #e5ebee;
   border: none;
   border-radius: 15px;
@@ -215,10 +216,11 @@ textarea {
   width: 200px;
 } */
 
-/* .userProfileButton {
+.userProfileButton {
   padding: 2px 6px;
   margin: 5px 5px 5px 0px;
   background-color: rgb(229, 235, 238);
+  border: 1px solid black;
   border-radius: 15px;
   cursor: pointer;
 }

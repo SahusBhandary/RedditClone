@@ -267,8 +267,8 @@ export default function EditPost(props) {
             </div>
             <textarea id = "postContent" ref = {postContentRef} defaultValue = {tempPost.content} style = {{height: "60px", width: "300px"}}/>
             <div>
-                <button id = "postSubmitButton" onClick = {onMakeChangeButtonClick}> Make Changes </button>
-                <button onClick={onDeletePostClick}>Delete Post</button>
+                <button id = "postSubmitButton" onClick = {onMakeChangeButtonClick} style = {{marginRight: "3px"}}> Make Changes </button>
+                <button id = "deletePostButton" onClick={onDeletePostClick} >Delete Post</button>
             </div>
         </div>
     );

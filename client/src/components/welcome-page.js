@@ -137,7 +137,7 @@ export default function DisplayWelcomePage(props) {
     // }
 
     return (
-        <div className = "welcomePageComponent" >
+        <div className = "welcomePageComponent">
             <div className = "welcomeForm" style = {{flexDirection: "column", justifyContent: "center"}}>
                 <div style = {{fontWeight: "bold", fontSize: "72px", display: "flex", justifyContent: "center"}}> Welcome to Phreddit </div>
                 <div style={{display:"flex", width:"100%", justifyContent:"center"}}>

@@ -204,8 +204,8 @@ export default function Post(props){
                 </div>
                 
                 <div style = {{marginTop: "7px"}}>
-                    <button onClick = {() => upvoteOnClick(post)}>Upvote: {upvoteCount - downvoteCount}</button>
-                    <button onClick = {() => downvoteOnClick(post)}>Downvote</button>
+                    <button onClick = {() => upvoteOnClick(post)} style = {{border: "1px solid #6c6f70", borderRadius: "15px", marginRight: "3px"}}>Upvote: {upvoteCount - downvoteCount} </button>
+                    <button onClick = {() => downvoteOnClick(post)} style = {{border: "1px solid #6c6f70", borderRadius: "15px", marginRight: "3px"}}>Downvote</button>
                     Views: {views} | Comments: {commentCount}  
                 </div>
             </div>
