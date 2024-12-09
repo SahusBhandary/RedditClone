@@ -6,7 +6,8 @@ import axios from "axios";
 export function DisplayPosts(props){
     const {handleSearchBarOnEnter, setCreatePostState, setCreateCommunity, setHomePageState, 
         setCommunityViewState, setPostPageView, postArray, setPostArray, setAddCommentViewState, displayCommunityName = true,
-        posts, communities, comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState
+        posts, communities, comments, linkFlairs, BuildThreadedList, threadedList, setThreadedList, setPosts, user, setUserProfileState,
+        setUsers
     } = props;
 
     const incrementViewCount = async(postID) => {
@@ -74,6 +75,7 @@ export function DisplayPosts(props){
                 incrementDownvoteCount = {incrementDownvoteCount}
                 user={user}
                 setPosts = {setPosts}
+                setUsers = {setUsers}
               />
           ))}
       </div>

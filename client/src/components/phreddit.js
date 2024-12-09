@@ -364,6 +364,7 @@ if (logOutState){
           subscribedPosts = {subscribedPosts}
           otherPosts = {otherPosts}
           guestUserState = {guestUserState}
+          setUsers = {setUsers}
         />}
         {createPostViewState && <CreatePost 
         setHomePageState={setHomePageState}
@@ -436,6 +437,7 @@ if (logOutState){
         setJoinedCommunityState = {setJoinedCommunityState}
         setCommunities = {setCommunities}
         guestUserState = {guestUserState}
+        setUsers = {setUsers}
         />}
         {searchBarState && <DisplaySearchView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}
@@ -461,6 +463,7 @@ if (logOutState){
         subscribedPosts = {subscribedPosts}
         otherPosts = {otherPosts}
         guestUserState = {guestUserState}
+        setUsers = {setUsers}
        />}
        {addCommentViewState && <DisplayAddCommentView 
         setAddCommentViewState={setAddCommentViewState} 
