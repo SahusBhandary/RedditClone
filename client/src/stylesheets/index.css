@@ -187,23 +187,38 @@ textarea {
 
 /* ----- NEW USER ----- */
 
-.newUserForm {
-  width: 200px;
+.newUserForm *,
+#newUser,
+#existingUser,
+#guestUser {
+  display: block;
+  margin: 10px 10px;
+  border-radius: 15px;
+  padding: 6px 12px;
+  border: none;
+  background-color: #e5ebee;
 }
 
-.newUserForm * {
+#newUser,
+#existingUser,
+#guestUser {
+  margin: 7px 0px; 
+  font-size: 18px;
+}
+
+/* .newUserForm * {
   border: 1px solid #6c6f70;
   border-radius: 15px;
   display: inline-block;
   margin: 5px;
   padding: 3px 5px;
   width: 200px;
-}
+} */
 
-.userProfileButton {
+/* .userProfileButton {
   padding: 2px 6px;
   margin: 5px 5px 5px 0px;
   background-color: rgb(229, 235, 238);
   border-radius: 15px;
   cursor: pointer;
-}
+} */

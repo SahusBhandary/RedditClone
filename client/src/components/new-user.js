@@ -104,15 +104,20 @@ export default function DisplayNewUser(props) {
     }
     
     return (
-        <div className = "newUserForm">
-            <input placeholder = "First Name" ref = {firstNameRef}></input>
-            <input placeholder = "Last Name" ref = {lastNameRef}></input>
-            <input placeholder = "Email" ref = {emailRef}></input>
-            <input placeholder = "Display Name" ref = {displayNameRef}></input>
-            <input placeholder = "Password" ref = {passwordOneRef} type = "password"></input>
-            <input placeholder = "Verify Password" ref = {passwordTwoRef} type = "password"></input>
-            <button onClick = {newUserOnSubmit}> Sign up </button>
-            <button onClick = {cancelOnClick}> Cancel </button>
-        </div>
+        <>
+            <div style = {{fontSize: "36px", fontWeight: "bold", marginLeft: "10px"}}> Register a New User </div>
+            <div className = "newUserForm">
+                <input placeholder = "First Name" ref = {firstNameRef} size = "40"></input>
+                <input placeholder = "Last Name" ref = {lastNameRef} size = "40"></input>
+                <input placeholder = "Email" ref = {emailRef} size = "40"></input>
+                <input placeholder = "Display Name" ref = {displayNameRef} size = "40"></input>
+                <input placeholder = "Password" ref = {passwordOneRef} type = "password" size = "40"></input>
+                <input placeholder = "Verify Password" ref = {passwordTwoRef} type = "password" size = "40"></input>
+            </div>
+            <div style = {{marginLeft: "10px"}}>
+                <button onClick = {newUserOnSubmit} style = {{display: "block", margin: "10px 0px", borderRadius: "15px", border: "none", padding: "3px 6px"}}> Sign up </button>
+                <button onClick = {cancelOnClick} style = {{display: "block", margin: "10px 0px", borderRadius: "15px", border: "none", padding: "3px 6px"}}> Cancel </button>
+            </div>
+        </>
     );
 }

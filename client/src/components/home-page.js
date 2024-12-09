@@ -123,7 +123,7 @@ export default function DisplayHomepage(props){
             <div>
                 
                 <div style={{borderBottom: "1px solid black"}}>
-                    {guestUserState == false ? <div>Subscribed Posts</div> : ""}
+                    {guestUserState == false ? <div style = {{margin: "5px"}}>Subscribed Posts</div> : ""}
                     {guestUserState == false ? newestPostState && <DisplayPosts 
                         handleSearchBarOnEnter = {handleSearchBarOnEnter}
                         setCreatePostState = {setCreatePostState}
@@ -189,7 +189,7 @@ export default function DisplayHomepage(props){
                     /> : ""}
                 </div>
                 <div>
-                    {guestUserState == false ? <div>Other Posts</div> : ""}
+                    {guestUserState == false ? <div style = {{margin: "5px"}}>Other Posts</div> : ""}
                     {newestPostState && <DisplayPosts 
                         handleSearchBarOnEnter = {handleSearchBarOnEnter}
                         setCreatePostState = {setCreatePostState}

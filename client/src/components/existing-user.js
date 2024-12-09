@@ -32,11 +32,12 @@ export default function DisplayExistingUser(props) {
     }
 
     return (
-        <div className = "existingUserForm">
-            <input placeholder = "Email" ref={emailRef}></input>
-            <input placeholder = "Password" ref={passwordRef} type='password'></input>
-            <button onClick = {existingUserOnSubmit}> Sign In </button>
-            <button onClick = {cancelOnClick}> Cancel </button>
+        <div className = "existingUserForm" style = {{margin: "10px"}}>
+            <div style = {{fontSize: "36px", fontWeight: "bold"}}> Sign In </div>
+            <input placeholder = "Email" ref={emailRef} size = "40" style = {{display: "block", margin: "10px 0px", borderRadius: "15px", padding: "6px 12px", border: "none", backgroundColor: "#e5ebee"}} ></input>
+            <input placeholder = "Password" ref={passwordRef} type='password' size = "40" style = {{display: "block", margin: "10px 0px", borderRadius: "15px", padding: "6px 12px", border: "none", backgroundColor: "#e5ebee"}}></input>
+            <button onClick = {existingUserOnSubmit} style = {{display: "block", margin: "10px 0px", borderRadius: "15px", border: "none", padding: "3px 6px"}}> Sign In </button>
+            <button onClick = {cancelOnClick} style = {{borderRadius: "15px", border: "none", padding: "3px 6px"}}> Cancel </button>
         </div>
     );
 }
