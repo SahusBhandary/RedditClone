@@ -126,7 +126,7 @@ export default function DisplayHomepage(props){
                 
                 <div style={{borderBottom: "1px solid black"}}>
                     <div>
-                    {guestUserState == false ? 
+                    {guestUserState == false && userSubscribedPosts.length > 0 ? 
                     <div style={{display:"flex", justifyContent:"space-between"}}>
                         <div style = {{margin: "5px"}}>Subscribed Posts</div>
                         <div className = "buttonDiv" style = {{width: "190px", margin: "5px 5px 0px 0px"}}>

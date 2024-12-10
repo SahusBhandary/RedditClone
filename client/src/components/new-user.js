@@ -21,7 +21,7 @@ export default function DisplayNewUser(props) {
     /* if valid it should create a new user object and insert into database */
     const newUserOnSubmit = async () => {
         let createdUser = null;
-        const specialCharacters = new Set(["_", "-", "&", "'", "*"]);
+        const specialCharacters = new Set(["_", "-", "&", "'", "*", "!"]);
 
         const triggerCheckUserRequest = async (email, displayName) => {
             /* send a GET request to check if email or display name has been taken */

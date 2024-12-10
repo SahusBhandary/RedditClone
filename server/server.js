@@ -96,51 +96,47 @@ app.get('/phreddit/login', async (req, res) => {
     console.log(email);
     console.log(password);
 
-    const user = await User.find({
-        email: email
-    });
-    console.log("User: ", user);
+    try{
+        const user = await User.find({
+            email: email
+        });
+        console.log("User: ", user);
+        
     
-
-    const hashedPassword = user[0].password;        
-    const isSame = await bcrypt.compare(password, hashedPassword);
-    console.log("Is Same: ", isSame);
+        const hashedPassword = user[0].password;        
+        const isSame = await bcrypt.compare(password, hashedPassword);
+        console.log("Is Same: ", isSame);
+        
+        
+        if (isSame){
+            if (!process.env.JWT_SECRET) {
+                console.error("JWT_SECRET is not defined in the environment variables.");
+                return res.status(500).json({ message: "Internal server error" });
+            }
     
-    
-    if (isSame){
-        if (!process.env.JWT_SECRET) {
-            console.error("JWT_SECRET is not defined in the environment variables.");
-            return res.status(500).json({ message: "Internal server error" });
+            const token = jwt.sign({ user: user[0], }, process.env.JWT_SECRET);
+            console.log(token);
+            res.cookie("token", token, {
+                httpOnly: true,
+                secure: true,
+                sameSite: "none",
+            }).status(200).json({
+                success: true,
+                user: {
+                    email: user[0].email,
+                    displayName: user[0].displayName,
+                    reputation: user[0].reputation,
+                    createdAt: user[0].createdAt,
+                    isAdmin: user[0].isAdmin,
+                },
+            });      
+            // res.json(user);
         }
-
-        const token = jwt.sign({ user: user[0], }, process.env.JWT_SECRET);
-        console.log(token);
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-        }).status(200).json({
-            success: true,
-            user: {
-                email: user[0].email,
-                displayName: user[0].displayName,
-                reputation: user[0].reputation,
-                createdAt: user[0].createdAt,
-                isAdmin: user[0].isAdmin,
-            },
-        });      
-        // res.json(user);
     }
-    // else{
-    //     throw error;
-    // } 
+    catch(error){
+        res.status(500).json({message: "Error Fetching User"});
+    }
     
-    // try{
- 
-    // }
-    // catch (error){
-    //     res.status(500).json({message: "Error Fetching User"});
-    // }  
 });
 
 app.get('/phreddit/checkUser', async (req, res) => {

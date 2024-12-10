@@ -120,7 +120,7 @@ export default function DisplaySearchView(props){
                 <div style = {{margin: "5px 0px 5px 5px"}}>{postArray.length + " Post(s)"}</div>
             </div>
             <div>
-                {guestUserState == false ? <div>Subscribed Posts</div> : ""}
+                {guestUserState == false && userSubscribedPosts.length > 0 ? <div>Subscribed Posts</div> : ""}
                 {guestUserState == false ? newestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
                     setCreatePostState = {setCreatePostState}
@@ -181,7 +181,7 @@ export default function DisplaySearchView(props){
                     setUserProfileState = {setUserProfileState}
                     setUsers = {setUsers}
                 /> : ""}
-                {guestUserState == false ? <div>Other Posts</div> : ""}
+                {guestUserState == false && userOtherPosts.length > 0 ? <div>Other Posts</div> : ""}
                 {newestPostState && <DisplayPosts 
                     handleSearchBarOnEnter = {handleSearchBarOnEnter}
                     setCreatePostState = {setCreatePostState}
