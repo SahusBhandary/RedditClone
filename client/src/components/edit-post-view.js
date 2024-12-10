@@ -115,10 +115,7 @@ export default function EditPost(props) {
             postID: postID,
         });
 
-
-        const updatedCommunity = response.data;
-        console.log(updatedCommunity);
-        
+        const updatedCommunity = response.data;        
 
         /* Update the community state in the front end */
         setCommunities((prevCommunities) => {
@@ -147,8 +144,6 @@ export default function EditPost(props) {
         } else {
             setOtherInputState(false);
         }
-        // setHomePageState(false);
-        // setCreatePostState(true);
     }
     
     let chosenLinkFlair;
@@ -171,13 +166,7 @@ export default function EditPost(props) {
             )
         );
         
-        UpdatePostIDs(prevCommunityID, newCommunityID, tempPost._id)
-        
-        // try {
-
-        // } catch (error) {
-        //     console.error('Error updating resource:', error.response?.data || error.message);
-        // }    
+        UpdatePostIDs(prevCommunityID, newCommunityID, tempPost._id)  
     }
 
     const onMakeChangeButtonClick = async () => {

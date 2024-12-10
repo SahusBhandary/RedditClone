@@ -85,7 +85,6 @@ export default function DisplayBanner(props) {
     const searchBarRef = useRef(null);
 
     const logoutOnClick = async () => {
-        // setCancelRequestState(true)
         const resposne = await axios.post("http://localhost:8000/phreddit/logout")
         setLogOutState(true);
     }

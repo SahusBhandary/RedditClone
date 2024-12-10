@@ -74,9 +74,7 @@ export default function DisplaySearchView(props){
         return Array.from(postSet);
         
     }
-    // let newestSortedArray = newestPost(postArray);
-    // let oldestSortedArray = oldestPost(postArray);
-    // let activeSortedArray = sortByActiveComments(postArray);
+
     let subscribedNewestSortedArray = newestPost(userSubscribedPosts);
     let subscribedOldestSortedArray = oldestPost(userSubscribedPosts);
     let subscribedActiveSortedArray = sortByActiveComments(userSubscribedPosts);

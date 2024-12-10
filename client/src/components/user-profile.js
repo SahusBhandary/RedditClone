@@ -228,17 +228,12 @@ export function DisplayUserList(props){
                 let deletedPostsAndComments = await onDeleteCommunity(userCommunities[i]);
                 allDeletedPostIDs = [...allDeletedPostIDs, ...deletedPostsAndComments[0]];
                 allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedPostsAndComments[1]];
-            }
-
-            console.log("all deleted post ids: ", allDeletedPostIDs);
-            
+            }            
     
             // Delete user's posts
             const userPosts = getPostsFromUser(user.displayName).filter(
                 (post) => !allDeletedPostIDs.includes(post._id)
-            );
-            console.log("user posts: ", userPosts);
-            
+            );            
     
             for (let i = 0; i < userPosts.length; i++) {
                 let deletedCommentIDs = await onDeletePost(userPosts[i]);
@@ -273,10 +268,7 @@ export function DisplayUserList(props){
                 prevPosts.map((post) =>
                     updatedPosts.find((updatedPost) => updatedPost._id === post._id) || post
                 )
-            );
-
-            console.log("All deleted Comment IDs: ", allDeletedCommentIDs);
-            
+            );            
     
             // Update comments state
             setComments((prevComments) =>
@@ -338,47 +330,6 @@ export default function DisplayUserProfile(props){
     useEffect(() => {
         setTempUser(user);
     }, [])
-
-    // const onDeleteCommunity = async (community) => {
-    //     const postIDsToDelete = [...community.postIDs];
-    //     try {
-    //         const deletedPostIDs = [];
-    
-    //         // Delete all posts and their associated comments
-    //         for (let i = 0; i < postIDsToDelete.length; i++) {  
-    //             await deleteCommentsWithPost(GetPostFromPostID(postIDsToDelete[i])); 
-                
-    //             console.log("Post Id: ", postIDsToDelete[i]);
-    
-    //             const response = await axios.delete(`http://localhost:8000/phreddit/post/${postIDsToDelete[i]}`);
-    //             console.log("response: ", response.data.post);
-    
-    //             const deletedPost = response.data.post;
-    //             deletedPostIDs.push(deletedPost._id);
-    //         }
-    
-    //         // Batch update posts state after the loop
-    //         setPosts((prevPosts) => 
-    //             prevPosts.filter((post) => !deletedPostIDs.includes(post._id))
-    //         );
-    
-    //         console.log("Posts updated after deletion:", posts);
-    
-    //         // Delete the community
-    //         await axios.delete(`http://localhost:8000/phreddit/community/${community._id}`);
-    
-    //         // Update communities state
-    //         setCommunities((prevCommunities) =>
-    //             prevCommunities.filter((c) => c._id !== community._id)
-    //         );
-    
-    //         // Update the UI states
-    //         setUserProfileState(true);
-    //         setEditCommunityState(false);
-    //     } catch (error) {
-    //         console.error("Error deleting community or its posts:", error);
-    //     }
-    // };
     
     const GetPostFromComment = (comment) => {
 
@@ -403,31 +354,17 @@ export default function DisplayUserProfile(props){
             // Delete all posts and their associated comments
             let allDeletedCommentIDs = []
             for (let i = 0; i < postIDsToDelete.length; i++) {  
-
                 let deletedCommentIDs = await deleteCommentsWithPost(GetPostFromPostID(postIDsToDelete[i]));
-                
                 allDeletedCommentIDs = [...allDeletedCommentIDs, ...deletedCommentIDs] 
-                      
                 const response = await axios.delete(`http://localhost:8000/phreddit/post/${postIDsToDelete[i]}`);
-                // console.log("response: ", response.data.post);
                 const deletedPost = response.data.post;
-                deletedPostIDs.push(deletedPost._id);
-                
-                // setPosts((prevPosts) => 
-                //     prevPosts.filter((post) => post._id !== deletedPost._id)
-                // );      
-            }
-
-            console.log("Deleted Post IDs: ", deletedPostIDs);
-            
+                deletedPostIDs.push(deletedPost._id);    
+            }            
 
             setPosts((prevPosts) => 
                 prevPosts.filter((post)=> !deletedPostIDs.includes(post._id))
             )
 
-            // setPosts((prevPosts) =>
-            //     prevPosts.filter((post) => !deletedPostIDs.includes(post._id))
-            // );
             let deletedPostsAndComments = [deletedPostIDs, allDeletedCommentIDs]
 
             // Delete the community
@@ -443,8 +380,6 @@ export default function DisplayUserProfile(props){
         }
     };
     
-    
-
     const handleCommunityNameOnClick = (communityName) => {
         setCreateCommunityButtonState(false);
         setHomeButtonState(false);

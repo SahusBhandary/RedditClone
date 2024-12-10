@@ -46,9 +46,7 @@ describe('MongoDB Test - Post Deletion', () => {
 
         // Query the database
         const deletedPost = await Post.findById(postId);
-        const deletedComments = await Comment.find({ _id: { $in: commentIds } });
-        console.log("Deleted Comments: ", deletedComments);
-        
+        const deletedComments = await Comment.find({ _id: { $in: commentIds } });        
 
         // Assertions
         expect(deletedPost).toBeNull();

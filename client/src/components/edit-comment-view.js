@@ -57,7 +57,6 @@ export default function EditComment(props){
                     return posts[i];
                 }
             }   
-            
         }
         return null;
     }
@@ -68,13 +67,9 @@ export default function EditComment(props){
         let deletedList = BuildThreadedList(tempComment.commentIDs);
 
         try{
-            if (deletedList[0] == null){
-                console.log("Running");
-                
+            if (deletedList[0] == null){                
                 let commentedPost = GetPostFromComment(tempComment);
-                
                 const response = await axios.put(`http://localhost:8000/phreddit/post/${commentedPost._id}/removeCommentFromPost`, {commentId: tempComment._id})
-                
                 const updatedPost = response.data.post
                 setPosts((prevPosts) => {
                     const updatedPosts = prevPosts.map((post) =>
@@ -83,7 +78,6 @@ export default function EditComment(props){
                     return updatedPosts;
                 });  
             }
-            
         }
         catch (error){
             console.error("Error deleting comments:", error);
@@ -92,31 +86,23 @@ export default function EditComment(props){
         deletedList = deletedList.filter((comment)=> comment != null);
         deletedList.unshift(tempComment);
         /* array of comment ids that represent the comments that need to be deleted */
-        const deleteIds = deletedList.map((comment) => comment._id);
-        console.log("Delete Ids: ",deleteIds);
-        
+        const deleteIds = deletedList.map((comment) => comment._id);        
 
         try {
             if(deletedList[0] != null){
                 let updatedComments = [];
                 for (let i = deleteIds.length - 1; i >= 0; i--) {
                     for (let j = 0; j < comments.length; j++) {
-                        console.log("Comments: ", comments[j]);
-                        console.log("Delete Ids: ", deleteIds[i]);
-                        
-                        
                         if (comments[j].commentIDs.includes(deleteIds[i])) {
                             const response = await axios.put(
                                 `http://localhost:8000/phreddit/comment/${comments[j]._id}/removeCommentID`,
                                 { commentID: deleteIds[i] }
                             );
                             let deletedComment = response.data.comment;
-                            console.log("deleted comment: ", deletedComment);
                             
                             updatedComments.push(deletedComment._id)
 
-                            setComments((prevComments) => prevComments.map((comment) => comment._id === deletedComment._id ? deletedComment : comment));
-                            
+                            setComments((prevComments) => prevComments.map((comment) => comment._id === deletedComment._id ? deletedComment : comment)); 
                         }
                     }
                 }

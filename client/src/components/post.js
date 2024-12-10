@@ -116,8 +116,6 @@ export default function Post(props){
                 )
             );
             if (post.downvoters.includes(user.displayName)){
-                console.log("Post: ", post);
-                
                 response = await axios.put(`http://localhost:8000/phreddit/post/${post._id}/removeDownvoter`, {displayName: user.displayName});
                 updatedPost = response.data.post;
                 post = updatedPost;
@@ -130,9 +128,7 @@ export default function Post(props){
         }
         else{
             alert("Reputation is too low")
-        }
-        console.log("Upvoters: ", post.upvoters);
-        console.log("Downvoters: ", post.downvoters);   
+        } 
     }
 
     let downvoteCount = post.downvoteCount;
@@ -150,7 +146,6 @@ export default function Post(props){
             // Add to downvote array
             let response = await axios.put(`http://localhost:8000/phreddit/post/${post._id}/addDownvoter`, {displayName: user.displayName});
             let updatedPost = response.data.post;
-            console.log(updatedPost);
             post = updatedPost;
             setPosts((prevPosts) =>
                 prevPosts.map((post) =>
@@ -169,12 +164,9 @@ export default function Post(props){
             );
             // If the post is in the upvote array already remove it
             if (post.upvoters.includes(user.displayName)){
-                console.log("Working");
-                
                 response = await axios.put(`http://localhost:8000/phreddit/post/${post._id}/removeUpvoter`, {displayName: user.displayName});
                 updatedPost = response.data.post;
                 post = updatedPost;
-                console.log(updatedPost);
                 
                 setPosts((prevPosts) =>
                     prevPosts.map((post) =>
@@ -186,9 +178,6 @@ export default function Post(props){
         else{
             alert("Reputation is too low")
         }
-        console.log("Upvoters: ", post.upvoters);
-        console.log("Downvoters: ", post.downvoters);   
-        
     }
 
     return (
@@ -212,5 +201,4 @@ export default function Post(props){
             <div style={{borderBottom:"1px dotted black", marginTop:"10px"}}></div>
         </div>   
     );
-    
 }

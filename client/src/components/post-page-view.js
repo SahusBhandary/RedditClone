@@ -30,16 +30,10 @@ export function DisplayComments (props){
                     if (index > 0 && commentArray[index-1] != null && comment) margin += 20;
                     else if (comment == null) margin -= 20;
 
-                    // if (index == 0) {
-                    //     margin = parentMargin;
-                    // } else if (comment == null && index != commentArray[commentArray.length - 1]) {
-                    //     parentMargin = commentArray[index + 1];
-                    //     margin = parentMargin;
-                    // }
                     return (
                         comment && (
                             <DisplayComment
-                                margin={`${margin}px`} // Ensure margin is a valid CSS value
+                                margin={`${margin}px`} 
                                 comment={comment}
                                 key={index}
                                 setReplyViewState={setReplyViewState}

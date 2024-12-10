@@ -191,7 +191,7 @@ export default function DisplayCommunityView(props) {
                 </div>
                 <div style = {{display: "flex", justifyContent: "space-between"}}>
                     <div style = {{display: "inline-block"}}> Posts: {community.postIDs.length} Members: {community.members.length} </div>
-                    {guestUserState == false ? <button onClick = {joinedCommunityStateOnClick}> {joinedCommunityState ? "Leave" : "Join"} </button> : ""}
+                    {guestUserState == false ? <button onClick = {joinedCommunityStateOnClick} style = {{borderRadius: "15px", border: "none", padding: "3px 6px"}}> {joinedCommunityState ? "Leave" : "Join"} </button> : ""}
                 </div>
             </div>
             <div>

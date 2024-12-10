@@ -33,7 +33,7 @@ export default function DisplayWelcomePage(props) {
                 }
             }
             catch(error){
-                console.log("Error fetching data: ", error);
+                console.error("Error fetching data: ", error);
             }
             finally{
                 setIsLoading(false);
@@ -128,13 +128,6 @@ export default function DisplayWelcomePage(props) {
             setUser = {setUser}
         />
     }
-
-    // if (logOutState == false) {
-    //     setCancelRequestState(false);
-    //     setNewUserState(false);
-    //     setExistingUserState(false);
-    //     setGuestUserState(false); 
-    // }
 
     return (
         <div className = "welcomePageComponent">

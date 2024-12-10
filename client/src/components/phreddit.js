@@ -93,10 +93,7 @@ export default function Phreddit(props) {
 
   if (isLoading ) {
     return <div>Loading...</div>; 
-  }
-
-  console.log("Comments: ", comments);
-  
+  }  
   
 function findComment(commentID){
   const commentArray = comments;
@@ -251,12 +248,6 @@ const onDeletePost = async (tempPost) => {
 
   return commentListIDs;
 }
-
-console.log("Comments: ", comments);
-console.log("Posts: ", posts);
-
-
-
 
 if (logOutState){
   return <DisplayWelcomePage/>

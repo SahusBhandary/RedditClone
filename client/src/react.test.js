@@ -56,17 +56,11 @@ describe('React Test - Create Post Button', () => {
         />);
         const button = screen.getByRole('button', { name: /create post/i });
         expect(button).toBeDisabled();
-        // render(<CreatePost guestUserState={true} />);
-        // const button = screen.getByRole('button', { name: /create post/i });
-        // expect(button).toBeDisabled();
     });
 
     test('should enable the Create Post button for registered users', () => {
         render(<DisplayBanner guestUserState={false} user = {testUser} />);
         const button = screen.getByRole('button', { name: /create post/i });
         expect(button).not.toBeDisabled();
-        // render(<CreatePost guestUserState={false} />);
-        // const button = screen.getByRole('button', { name: /create post/i });
-        // expect(button).toBeEnabled();
     });
 });

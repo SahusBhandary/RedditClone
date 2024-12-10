@@ -33,10 +33,7 @@ export default function DisplayComment(props){
       else if (user.reputation >= 50) {
         triggerUpvoteCount(comment._id);
         const addUpvoterResponse = await axios.put(`http://localhost:8000/phreddit/comment/${comment._id}/addUpvoter`, {displayName: user.displayName})
-        console.log(addUpvoterResponse);
-        
         const updatedComment = addUpvoterResponse.data.comment;
-        console.log("Updated Comment: ", updatedComment);
         
         setComments((prevComments) => 
           prevComments.map((prevComment) => 
@@ -45,10 +42,7 @@ export default function DisplayComment(props){
         )
         
         const response = await axios.put(`http://localhost:8000/phreddit/user/${comment.commentedBy}/increaseReputation`);
-        console.log("Response: ", response);
-        
         let updatedUser = response.data;
-        console.log("Updated User: ", updatedUser);
         
         setUsers((prevUsers) => prevUsers.map((u) => u._id === updatedUser._id ? updatedUser : u));
         if (comment.downvoters.includes(user.displayName)){
@@ -85,14 +79,11 @@ export default function DisplayComment(props){
       }
       else if (user.reputation >= 50) {
         triggerDownvoteCount(comment._id);
-        console.log("Comment ID: ", comment._id);
         
         const addDownvoterResponse = await axios.put(`http://localhost:8000/phreddit/comment/${comment._id}/addDownvoter`, {displayName: user.displayName})
-        console.log(addDownvoterResponse);
 
         
         const updatedComment = addDownvoterResponse.data.comment;
-        console.log("Updated Comment: ", updatedComment);
         
         setComments((prevComments) => 
           prevComments.map((prevComment) => 

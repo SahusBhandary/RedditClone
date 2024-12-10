@@ -131,7 +131,6 @@ export default function CreatePost(props) {
             
             const community = GetCommunityFromCommunityName(postCommunityRef);
             
-            // community.postIDs.push(createdPost._id);  // change
             setPosts((prevPosts) => [...prevPosts, createdPost]);
             await UpdatePostIDs(community._id, createdPost._id);
         }
@@ -151,9 +150,7 @@ export default function CreatePost(props) {
             setHomePageState(true);
             setCreatePostState(false);
             setCreatePostButtonState(false);
-            setOtherInputState(false);
-            // community.postIDs.push(post.postID);
-            // posts.push(post);      
+            setOtherInputState(false);      
         }
     }
 
@@ -189,7 +186,6 @@ export default function CreatePost(props) {
                 )}
             </div>
             <textarea id = "postContent" ref = {postContentRef} placeholder = "Post Content * " style = {{height: "60px", width: "300px"}}/>
-            {/* <input id = "postUsername" placeholder = "Username * " ref = {postUsernameRef}/> */}
             <div>
                 <button id = "postSubmitButton" onClick = {onPostSubmitClick}> Submit Post </button>
             </div>
