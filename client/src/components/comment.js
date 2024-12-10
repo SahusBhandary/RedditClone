@@ -2,7 +2,7 @@ import React from "react";
 import axios from "axios";
 
 export default function DisplayComment(props){
-    const {comment, margin, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, guestUserState, setComments, user} = props;
+    const {comment, margin, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, guestUserState, setComments, user, setUsers} = props;
     const handleReplyOnClick = () => {
       if(guestUserState == false){
         setReplyViewState(true);
@@ -15,20 +15,53 @@ export default function DisplayComment(props){
     const upvoteOnClick = async() => {
       const triggerUpvoteCount = async(commentID) => {
         const response = await axios.put(`http://localhost:8000/phreddit/comment/${commentID}/upvoteCount`, {});
-        const updatedComment = response.data;
+        let updatedComment = response.data;
         setComments((prevComments) => 
           prevComments.map((prevComment) => 
             prevComment._id === updatedComment._id ? updatedComment : prevComment
           )
         )
+        
         return updatedComment.upvoteCount;
       }
-
-      if (user.reputation >= 50) {
+      if (comment.upvoters.includes(user.displayName)){
+        alert("Cannot vote on a comment twice")
+      }
+      else if (comment.commentedBy == user.displayName){
+        alert("Cannot vote on your own comment")
+      }
+      else if (user.reputation >= 50) {
         triggerUpvoteCount(comment._id);
+        const addUpvoterResponse = await axios.put(`http://localhost:8000/phreddit/comment/${comment._id}/addUpvoter`, {displayName: user.displayName})
+        console.log(addUpvoterResponse);
+        
+        const updatedComment = addUpvoterResponse.data.comment;
+        console.log("Updated Comment: ", updatedComment);
+        
+        setComments((prevComments) => 
+          prevComments.map((prevComment) => 
+            prevComment._id === updatedComment._id ? updatedComment : prevComment
+          )
+        )
+        
         const response = await axios.put(`http://localhost:8000/phreddit/user/${comment.commentedBy}/increaseReputation`);
+        console.log("Response: ", response);
+        
+        let updatedUser = response.data;
+        console.log("Updated User: ", updatedUser);
+        
+        setUsers((prevUsers) => prevUsers.map((u) => u._id === updatedUser._id ? updatedUser : u));
+        if (comment.downvoters.includes(user.displayName)){
+          let response = await axios.put(`http://localhost:8000/phreddit/comment/${comment._id}/removeDownvoter`, {displayName: user.displayName})
+          let updatedComment = response.data.comment;
+          setComments((prevComments) => 
+            prevComments.map((prevComment) => 
+              prevComment._id === updatedComment._id ? updatedComment : prevComment
+            )
+          )
+        }
       } else {
-        alert("reputation is too low");
+        alert("Reputation is too low");
       }
     }
 
@@ -44,11 +77,42 @@ export default function DisplayComment(props){
         return updatedComment.downvoteCount;
       }
 
-      if (user.reputation >= 50) {
+      if (comment.downvoters.includes(user.displayName)){
+        alert("Cannot vote on a comment twice")
+      }
+      else if (comment.commentedBy == user.displayName){
+        alert("Cannot vote on your own comment")
+      }
+      else if (user.reputation >= 50) {
         triggerDownvoteCount(comment._id);
+        console.log("Comment ID: ", comment._id);
+        
+        const addDownvoterResponse = await axios.put(`http://localhost:8000/phreddit/comment/${comment._id}/addDownvoter`, {displayName: user.displayName})
+        console.log(addDownvoterResponse);
+
+        
+        const updatedComment = addDownvoterResponse.data.comment;
+        console.log("Updated Comment: ", updatedComment);
+        
+        setComments((prevComments) => 
+          prevComments.map((prevComment) => 
+            prevComment._id === updatedComment._id ? updatedComment : prevComment
+          )
+        )
         const response = await axios.put(`http://localhost:8000/phreddit/user/${comment.commentedBy}/decreaseReputation`);
+        let updatedUser = response.data;
+        setUsers((prevUsers) => prevUsers.map((u) => u._id === updatedUser._id ? updatedUser : u));
+        if (comment.upvoters.includes(user.displayName)){
+          let response = await axios.put(`http://localhost:8000/phreddit/comment/${comment._id}/removeUpvoter`, {displayName: user.displayName})
+          let updatedComment = response.data.comment;
+          setComments((prevComments) => 
+            prevComments.map((prevComment) => 
+              prevComment._id === updatedComment._id ? updatedComment : prevComment
+            )
+          )
+        }
       } else {
-        alert("reputation is too low");
+        alert("Reputation is too low");
       }
     } 
 

@@ -3,7 +3,7 @@ import DisplayComment from "./comment";
 
 export function DisplayComments (props){
     let {commentID, setReplyViewState, setTempPost, post, setPostPageView, setClickedCommentState, comments,
-        BuildThreadedList, user, guestUserState, setPosts, updatedPost, setComments} = props
+        BuildThreadedList, user, guestUserState, setPosts, updatedPost, setComments, setUsers} = props
 
     const commentArray = []
     
@@ -52,6 +52,7 @@ export function DisplayComments (props){
                                 updatedPost = {updatedPost}
                                 setComments = {setComments}
                                 user = {user}
+                                setUsers = {setUsers}
                             />
                         )
                     );
@@ -65,7 +66,7 @@ export default function DisplayPostPageView (props){
 /* A function that takes in an arbitrary array and displays posts in a div */
     const {setReplyViewState, setPostPageView, setAddCommentViewState, post, setTempPost, setClickedCommentState,
         communities, posts, linkFlairs, comments, BuildThreadedList, user, guestUserState, setPosts, updatedPost,
-        setComments, createdComment} = props;
+        setComments, createdComment, setUsers} = props;
 
     function sortByActiveComment(commentArray){
         return (commentArray.sort((a, b) => a.commentedDate - b.commentedDate).reverse());
@@ -167,6 +168,7 @@ export default function DisplayPostPageView (props){
                         setPosts = {setPosts}
                         updatedPost = {updatedPost}
                         setComments = {setComments}
+                        setUsers = {setUsers}
                     />
                 })}
             </div>

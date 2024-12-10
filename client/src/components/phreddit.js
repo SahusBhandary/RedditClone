@@ -95,6 +95,7 @@ export default function Phreddit(props) {
     return <div>Loading...</div>; 
   }
 
+  console.log("Comments: ", comments);
   
   
 function findComment(commentID){
@@ -406,6 +407,7 @@ if (logOutState){
         setUserProfileState = {setUserProfileState}
         guestUserState = {guestUserState}
         setComments = {setComments}
+        setUsers = {setUsers}
         />}
         {communityViewState && <DisplayCommunityView 
         handleSearchBarOnEnter = {handleSearchBarOnEnter}

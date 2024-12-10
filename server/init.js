@@ -149,7 +149,7 @@ async function initializeDB() {
     const comment3 = { // comment 3
         content: 'Drake had so many contradictions and reversals in this beef its crazy',
         commentIDs: [],
-        commentedBy: 'Unlikely_Sunshine_9',
+        commentedBy: 'Jane',
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,
@@ -161,7 +161,7 @@ async function initializeDB() {
     const comment2 = { // comment 2
         content: 'MUSTARDDD',
         commentIDs: [commentRef3],
-        commentedBy: 'ImaGoodKidinMAADcity',
+        commentedBy: 'Sahus',
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,
@@ -173,7 +173,7 @@ async function initializeDB() {
     const comment1 = { // comment 1
         content: 'Espresso saved hundreds of lives just from me not killing them on my comute to the office.',
         commentIDs: [],
-        commentedBy: 'Unhappy_Researcher68',
+        commentedBy: 'Tiffany',
         commentedDate: new Date('September 9, 2024 12:47:00'),
         upvoteCount: 0,
         downvoteCount: 0,

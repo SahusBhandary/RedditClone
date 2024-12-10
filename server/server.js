@@ -352,15 +352,15 @@ app.put('/phreddit/post/:id/increaseViewCount', async(req, res) => {
 
 app.put('/phreddit/user/:displayName/increaseReputation', async(req, res) =>{
     const { displayName } = req.params;
-
     const updatedUser = await User.findOneAndUpdate({ displayName: displayName }, 
         { $inc : {reputation: 5} },
         { new : true }
     );
     res.status(200).json(updatedUser);
+    
 
     // try{
-
+        
     // }
     // catch (error){
     //     console.error("Error incrementing reputation: ", error);
@@ -703,6 +703,106 @@ app.put('/phreddit/post/:id/removeDownvoter', async(req, res) => {
     }
     catch(error){
         res.status(500).json({message:"Error updating post", error})
+    }
+})
+
+// app.put('/phreddit/post/:id/addVoter', async(req, res) => {
+//     const { id } = req.params;
+//     const { displayName } = req.body;
+    
+//     try{
+//         const updatedPost = await Post.findByIdAndUpdate(
+//             id,
+//             { $push: { votedBy: displayName }},
+//             { new: true }
+//         );
+//         if (!updatedPost){
+//             return res.status(404).json({ message: "Cannot updated Post"})
+//         }
+//         res.status(200).json({post: updatedPost})
+//     }
+//     catch(error){
+//         res.status(500).json({message:"Error updating post", error})
+//     }
+// })
+
+app.put('/phreddit/comment/:id/addUpvoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $push: { upvoters: displayName }},
+            { new: true }
+        );
+        if (!updatedComment){
+            return res.status(404).json({ message: "Cannot update Comment"})
+        }
+        res.status(200).json({comment: updatedComment})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating comment", error})
+    }
+})
+
+app.put('/phreddit/comment/:id/removeUpvoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $pull: { upvoters: displayName }},
+            { new: true }
+        );
+        if (!updatedComment){
+            return res.status(404).json({ message: "Cannot update Comment"})
+        }
+        res.status(200).json({comment: updatedComment})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating comment", error})
+    }
+})
+
+app.put('/phreddit/comment/:id/addDownvoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $push: { downvoters: displayName }},
+            { new: true }
+        );
+        if (!updatedComment){
+            return res.status(404).json({ message: "Cannot updated Comment"})
+        }
+        res.status(200).json({comment: updatedComment})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating comment", error})
+    }
+})
+
+app.put('/phreddit/comment/:id/removeDownvoter', async(req, res) => {
+    const { id } = req.params;
+    const { displayName } = req.body;
+    
+    try{
+        const updatedComment = await Comment.findByIdAndUpdate(
+            id,
+            { $pull: { downvoters: displayName }},
+            { new: true }
+        );
+        if (!updatedComment){
+            return res.status(404).json({ message: "Cannot updated Comment"})
+        }
+        res.status(200).json({comment: updatedComment})
+    }
+    catch(error){
+        res.status(500).json({message:"Error updating comment", error})
     }
 })
 
